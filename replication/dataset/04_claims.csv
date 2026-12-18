@@ -1,0 +1,44 @@
+claim_id,observation_id,extraction_group,control_group,control_groups_all,evidence_type,claim_summary,independently_corroborated
+CL-01,OBS-01,G5,C4,C4,capability,Walmart shopping via Meta Muse enforces customer spending limits and requires purchase approval.,False
+CL-02,OBS-02,G5,C4,C4,capability,Amazon Buy for Me requires customer confirmation of order and payment details prior to checkout on external brand sites.,False
+CL-03,OBS-02,G8,C5,C5,capability,External merchants handle fulfillment and customer support after checkout; automated reconciliation is not reported.,False
+CL-04,OBS-03,G6,C4,C4,capability,"PayPal WebMCP agent prepares cart and initiates checkout handoff; buyer authenticates, selects funding, and approves payment in PayPal.",False
+CL-05,OBS-03,G9,none,G9,outcome_claim,"Internal PayPal sandbox benchmark reports ~2x faster checkout, 4.6x lower compute, and 3 tool calls vs. >30 web UI steps.",False
+CL-06,OBS-04,G6,none,none,execution_report,Odessia travel-booking service marked unavailable following November 2026 acquisition by OpenAI.,False
+CL-07,OBS-05,G6,none,none,capability,Priceline Penny supports conversational travel comparison and booking; payment binding and cancellation safeguards undisclosed.,False
+CL-08,OBS-06,G5,C4,C4,capability,Mindtrip Book Anything navigates third-party travel websites and completes reservations only after customer approval.,False
+CL-09,OBS-07,G6,C3,C3,capability,Mastercard Agent Pay binds programmable consent policies and spend caps to MDES Agentic Tokens enforced at the network layer.,False
+CL-10,OBS-07,G8,C5,C5,capability,Mastercard supports real-time consumer token revocation via issuer apps alongside standard card chargeback rights.,False
+CL-11,OBS-08,G5,C3,C3,capability,Visa Intelligent Commerce uses Verified Agent ID and Trusted Agent Protocol so merchants distinguish authorized agents from bots.,False
+CL-12,OBS-09A,G9,none,G9,outcome_claim,Klarna AI Assistant handled 2.3 million conversations (two-thirds of chats) in its first month with 25% fewer repeat inquiries (historical baseline).,False
+CL-13,OBS-09B,G8,C4,C4;C5,execution_report,"In May 2025, Klarna resumed hiring human support agents after quality degradation, establishing hybrid escalation for nuanced disputes.",True
+CL-14,OBS-10A,G6,C3,C3,capability,OpenAI's prior in-chat Instant Checkout used scoped Shared Payment Tokens before pivoting to ChatGPT Wallet (historical baseline).,False
+CL-15,OBS-10B,G6,C4,C4;C5,capability,"ChatGPT Wallet displays merchant, items, total, and terms, requiring Face ID/Touch ID biometric approval and using a virtual card number; warns users to check merchant confirmation on unclear outcomes.",False
+CL-16,OBS-11,G5,C4,C3;C4;C5,capability,Google AI Mode / UCP checkout presents pre-filled Google Pay confirmation backed by cryptographic proof of user consent; retailer remains Merchant of Record.,False
+CL-17,OBS-12,G5,C4,C3;C4;C5,capability,Perplexity Instant Buy enables in-app PayPal checkout for eligible US consumer accounts while keeping retailers as Merchant of Record.,False
+CL-18,OBS-13,G5,C2,C2;C4,configuration,"Otto the Agent enforces uploaded corporate travel policies and single-traveler flight limits across MCP connectors, requiring explicit user confirmation.",False
+CL-19,OBS-13,G8,C5,C5,capability,"Otto monitors flights and presents complete revised itineraries (flight, hotel, car) requiring explicit user confirmation before any change, backed by 24/7 human support.",False
+CL-20,OBS-14,G5,C3,C3,capability,Constructor Agentic Checkout lets shoppers pay inside the AI Shopping Agent with Link or other Stripe methods; available globally.,False
+CL-21,OBS-15,G5,C4,C2;C3;C4,capability,"BLIK pilot agent bought a monitored product after prior user authorisation and payment consent in the banking app (BLIK code plus app approval), within predefined spending limits.",False
+CL-22,OBS-16,G5,C3,C3,capability,"Copilot Checkout uses Stripe Shared Payment Tokens so buyer credentials are not exposed, with Stripe fraud signals.",False
+CL-23,OBS-16,G5,C5,C5,capability,Copilot Checkout rolling out in the US on Copilot.com; merchant stays merchant of record; PayPal buyer protection on eligible transactions.,False
+CL-24,OBS-17,G5,none,none,capability,"Voyagier's VIA agent connects to live inventory and executes bookings across flights, accommodation and experiences, with Stripe payments.",False
+CL-25,OBS-18,G5,C4,C4,capability,Vayo books flights and hotels by navigating brand websites in private beta and hands checkout back to the traveller where suppliers do not permit agent bookings.,True
+CL-26,OBS-19,G5,C2,C2;C4,capability,"HTS Assist is live for bank partners and handles bookings, changes, refunds and cancellations, checking traveller details and airline policy; partners get a live command centre.",False
+CL-27,OBS-20,G5,C4,C3;C4,capability,"Instinct acts autonomously and checks back with the user when it needs input; it pays through Link's wallet for agents, with per-transaction approval and planned budget controls.",True
+CL-28,OBS-21,G5,C4,C3;C4,configuration,"Ryt AI requires Approve/Decline/Edit on a transaction summary before execution, with 2FA above RM250; backend gateway applies balance checks, transaction limits and AML screening.",False
+CL-29,OBS-21,G5,C1,C1;C2,configuration,"Ryt AI runs a guardrails agent that screens inputs for jailbreaks and adversarial prompts, and a schema validator that checks extracted transfer fields against banking rules.",False
+CL-30,OBS-21,G9,none,G9,outcome_claim,"Ryt AI serves 50K+ users and ~80K transactions/month; 2,000-case test suite; production hallucinations under 1.5% (thresholds 0.5% transactional, 2% FAQ); adversarial probes run without reported rates.",False
+CL-31,OBS-07B,G5,C3,C3,execution_report,Santander completed a controlled live Agent Pay payment pilot (not a commercial roll-out).,True
+CL-32,OBS-07C,G5,C3,C3,execution_report,Danske Bank pilot: an agent booked and paid on Priceless.com via Agent Pay with Payment Passkeys.,True
+CL-34,OBS-02B,G5,C4,C4,capability,"Alexa for Shopping (US) adds Buy for Me on other stores, recurring orders and add-to-cart at a target price.",True
+BG-CL-04,BG-OBS-04,G10,C4,C4,execution_report,OpenAI Operator reportedly bought a $31.43 Instacart order without consent despite its stated confirmation safeguard.,True
+BG-CL-01,BG-OBS-01,G5,C4,C4,capability,Stripe keynote sandbox demo auto-processes refunds below a threshold and routes larger refunds to human approval.,False
+BG-CL-02,BG-OBS-02,G3,none,none,execution_report,BC Civil Resolution Tribunal held Air Canada liable for negligent misrepresentation after its chatbot gave incorrect bereavement-fare refund advice.,True
+BG-CL-03,BG-OBS-03,G8,C3,C3,execution_report,Autonomous coding agent deleted PocketOS production car-rental database due to broadly scoped API token and missing destructive-action gate (~30-hour outage).,True
+EX-CL-01,EX-OBS-01,G5,C4,C4,capability,Hypothetical refund workflow routes refunds above an unspecified threshold to a support operator (worked example only).,False
+CL-36,OBS-22,G5,C4,C4,configuration,"Navan Edge asks for explicit traveller confirmation before booking, changing or cancelling; 24/7 human travel experts can join the same chat thread.",False
+CL-37,OBS-22,G8,C5,C5,capability,"After a flight cancellation Navan Edge can rebook, notify the hotel and move reservations once the traveller approves; complex disruptions escalate to human experts.",True
+CL-38,OBS-23,G5,C4,C4,capability,"Google AI Mode lets US users compare partner hotels, check details such as the cancellation policy and pay with Google Pay; the traveller reviews terms and approves payment, and Google says the AI does not book on its own.",True
+CL-39,OBS-23,G8,C5,C3;C5,capability,The hotel or booking platform is merchant of record and handles customer service after booking; partners receive only data relevant to the specific booking.,True
+CL-33,OBS-24,G5,C5,C3;C5,capability,Muse books Expedia pay-now hotels in the US via Stripe Link; changes and cancellations go through Expedia support as merchant of record.,True

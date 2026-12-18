@@ -1,0 +1,46 @@
+%% Figure 1: conceptual transaction workflow (hand-drawn TikZ).
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  stp/.style={draw=navy, line width=0.5pt, rounded corners=2pt, fill=boxfill, align=center,
+              text width=33mm, minimum height=18mm, inner sep=2pt},
+  badge/.style={fill=navy, text=white, font=\scriptsize\sffamily\bfseries, rounded corners=1.5pt,
+                inner sep=1.4pt, minimum width=6.5mm, minimum height=3.6mm},
+  arr/.style={->, draw=navy, line width=0.7pt},
+  darr/.style={->, draw=navy, line width=0.7pt, dashed},
+]
+%% steps
+\foreach \i/\x/\t/\d/\f in {
+  1/1.87/Request/{Task and\\user limits}/boxfill,
+  2/6.01/Prepare/{Amount, payee,\\item or itinerary}/boxfill,
+  3/10.65/Authorize/{User approval or\\valid delegation}/phasefill!45,
+  4/14.79/Execute/{Permitted tool\\and service}/phasefill!45,
+  5/18.93/Verify/{Final status\\and records}/incfill}
+  \node[stp, fill=\f] (s\i) at (\x,0) {\textbf{\normalsize \i.\ \t}\\[4pt]\d};
+\draw[arr] (s1) -- (s2); \draw[arr] (s2) -- (s3); \draw[arr] (s3) -- (s4); \draw[arr] (s4) -- (s5);
+%% permission boundary
+\draw[navy, dashed, line width=0.6pt] (8.33,1.25) -- (8.33,-2.2);
+\node[font=\footnotesize\bfseries, text=navy, anchor=south] at (8.33,1.25) {Permission boundary};
+\node[badge] at (8.33,-0.7) {C2};
+%% control badges sit on top of each box
+\foreach \s/\c in {s3/C4, s4/C3, s5/C5}
+  \node[badge, anchor=south east] at ([xshift=-1.5mm,yshift=-0.2mm]\s.north east) {\c};
+%% external content
+\node[stp, fill=exfill, text width=70mm, minimum height=14mm, anchor=north west] (ext) at (0.15,-2.8)
+  {\textbf{\normalsize External content}\\[4pt]Web pages, documents, tool output};
+\draw[darr] (ext.north -| s2) -- node[left, xshift=-1mm]{Untrusted input} node[badge, right, xshift=1mm]{C1} (s2.south);
+%% failure / recovery
+\node[stp, fill=boxfill, text width=110mm, minimum height=14mm, anchor=north east] (rec) at (20.65,-2.8)
+  {\textbf{\normalsize Failed or uncertain outcome?}\\[4pt]
+   Pause, reconcile records and escalate;\\
+   verify the result and record unresolved cases.};
+\draw[arr] (s5.south) -- (s5.south |- rec.north);
+\node[badge, anchor=south west] (b4) at ([xshift=1.5mm,yshift=-0.2mm]rec.north west) {C4};
+\node[badge, anchor=south west] at ([xshift=1mm]b4.south east) {C5};
+%% legend
+\node[anchor=north west, font=\footnotesize\bfseries] (L0) at (0.15,-4.75) {Control groups:};
+\foreach \c/\t [remember=\c as \p (initially 0)] in {1/Input and output, 2/Proposed action,
+    3/Access limits, 4/Human decision, 5/Recovery}
+  \node[badge, right=2.6mm of L\p] (B\c) {C\c}
+    node[right=0.8mm of B\c, font=\footnotesize] (L\c) {\t};
+\end{tikzpicture}

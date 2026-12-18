@@ -1,0 +1,73 @@
+table_name,column_name,key_role,data_type,description
+01_Workflows,workflow_id,PK,object,Unique workflow identifier. WF-01..WF-22 = core; BG-WF-* = background cases (Evidence Set 2); EX-WF-01 = hypothetical worked example (Table 5).
+01_Workflows,org_id,FK,object,"Organization identifier (ORG-01..ORG-22 core, ORG-BG-01..03 background, ORG-EX example). One organization per core workflow."
+01_Workflows,workflow_name,attribute,object,"Short name of the organization-specific agent workflow, as used in Table 7 and Figure 6."
+01_Workflows,domain,attribute,object,Transaction domain. Allowed: payments | commerce | travel.
+01_Workflows,transactional_task,attribute,object,"Free-text description of the transactional action the agent prepares, authorizes, executes, changes or reverses."
+01_Workflows,evidence_set_status,attribute,object,"Inclusion status. Allowed: included_core (counted in all core totals) | background_evidence_set_2 (context only, excluded from totals) | worked_example_excluded (Table 5 example)."
+01_Workflows,workflow_layer,attribute,object,Layer of the workflow. Allowed: end_user_workflow | checkout_protocol (protocol an end-user agent calls) | payment_network_infrastructure (used by agents of other organizations) | not_applicable (non-core rows). Used in the Sec 6.3 sensitivity check.
+02_Observations,observation_id,PK,object,Unique identifier of a dated snapshot of a workflow (OBS-nn; suffix A/B when a workflow has several snapshots).
+02_Observations,workflow_id,FK,object,Workflow observed (FK to 01_Workflows.workflow_id).
+02_Observations,version_label,attribute,object,"Release, version or phase of the workflow at this observation, as named in the sources."
+02_Observations,operating_status,attribute,object,Status at the observation. Allowed: production | pilot | discontinued | sandbox | hypothetical.
+02_Observations,deployment_date,attribute,object,"Date (YYYY-MM-DD) the observed version launched, per sources; 'unknown' if not disclosed; empty for the hypothetical example."
+02_Observations,observation_date,attribute,object,Date (YYYY-MM-DD) the sources for this snapshot were inspected.
+02_Observations,is_selected_obs,attribute,bool,"True for the single snapshot per workflow used in Table 7, Figure 6 and the RC-01..RC-10 application; False for historical baselines."
+03_Sources,source_id,PK,object,Unique source identifier. SRC-01..SRC-15 = core sources; BG-SRC-* = background sources.
+03_Sources,manuscript_ref,attribute,object,"Reference number(s) in the manuscript bibliography, e.g. [55,56]."
+03_Sources,publisher,attribute,object,Organization or outlet that published the source.
+03_Sources,title,attribute,object,Title of the source as published.
+03_Sources,source_category,attribute,object,Source type. Allowed: corporate_announcement | developer_blog | developer_documentation | product_documentation | conference_keynote | independent_analysis | incident_report | legal_ruling.
+03_Sources,publication_date,attribute,object,Publication date (YYYY-MM-DD) of the source.
+03_Sources,access_date,attribute,object,Date (YYYY-MM-DD) the source was last accessed by the coders.
+03_Sources,peer_reviewed,attribute,bool,"True if the source is a peer-reviewed publication (one core source, SRC-26)."
+03_Sources,independent_of_operator,attribute,True/False,"True when the publisher is independent of the organization operating the workflow (news, independent analysis, incident database, legal ruling). Authors employed by the operator count as not independent, even in peer-reviewed venues."
+03_Sources,url,attribute,object,URL or archival link of the source.
+03_Sources,evidence_set_status,attribute,object,Allowed: included_core | background_evidence_set_2.
+04_Claims,claim_id,PK,object,Unique identifier of an atomic factual claim (CL-nn; BG-CL-* background; EX-CL-01 example).
+04_Claims,observation_id,FK,object,Observation the claim describes (FK to 02_Observations.observation_id).
+04_Claims,extraction_group,attribute,object,"Extraction group (G1-G12) of the manuscript's data-extraction table that the claim answers, e.g. 'G5'."
+04_Claims,control_group,attribute,object,Safeguard group the claim evidences. Allowed: C1 input/output checks | C2 proposed-action checks | C3 access and communication restrictions | C4 human decisions | C5 outcome checks and recovery | none.
+04_Claims,control_groups_all,attribute,object,"Every control group the claim covers, separated by ';' (multi-control coding). Derived from the primary control_group plus each Figure 6 cell graded D or P on this claim in 06_Assessments; 'none' if neither."
+04_Claims,evidence_type,attribute,object,Strength of evidence. Allowed: requirement | capability | configuration | execution_report | outcome_claim (Section 4.4).
+04_Claims,claim_summary,attribute,object,One-sentence summary of the claim in the coders' words.
+04_Claims,independently_corroborated,attribute,bool,True when at least one supporting evidence link for this claim comes from a source with independent_of_operator = True.
+05_Evidence_links,link_id,PK,object,Unique identifier of a claim-source link (L-nn).
+05_Evidence_links,claim_id,FK,object,Claim supported or contested (FK to 04_Claims.claim_id).
+05_Evidence_links,source_id,FK,object,Source providing the evidence (FK to 03_Sources.source_id).
+05_Evidence_links,evidence_family_id,FK,object,"Evidence family (EF-nn) grouping sources that repeat the same underlying evidence, so repeated coverage counts once."
+05_Evidence_links,stance,attribute,object,Relation of the source to the claim. Allowed: supports | conflicts.
+05_Evidence_links,passage_locator,attribute,object,Location of the supporting passage in the source (section heading and date).
+05_Evidence_links,verbatim_or_anchored_excerpt,attribute,object,"Supporting passage: a verbatim quotation where licensing permits, otherwise a close paraphrase anchored to the passage locator."
+06_Assessments,assessment_id,PK,object,Unique identifier of one disclosure grade (A-nn); one row per core workflow x heatmap dimension (13 x 6 = 78).
+06_Assessments,observation_id,FK,object,Selected observation that was graded (FK to 02_Observations.observation_id).
+06_Assessments,workflow_id,FK,object,Workflow graded (FK to 01_Workflows.workflow_id).
+06_Assessments,claim_id,FK,object,Claim that justifies a D or P grade (FK to 04_Claims.claim_id); empty for NR.
+06_Assessments,heatmap_dimension,attribute,object,Figure 6 column. Allowed: C1_Input_Output_Guardrails | C2_Proposed_Action | C3_Access_Tokens | C4_Human_Decisions | C5_Containment_Recovery | G9_Eval_Safety_Evidence.
+06_Assessments,extraction_group,attribute,object,"Extraction group (G1-G12) underlying the dimension, e.g. 'G5'."
+06_Assessments,disclosure_code,attribute,object,Disclosure completeness. Allowed: D (concrete) | P (partial) | NR (not reported in inspected sources) | NA (not applicable).
+06_Assessments,coder_id,FK,object,Coder identifier for the recorded final grade. Final grades were agreed by two human coders; per-coder grades are in replication/coding_reliability/.
+06_Assessments,coding_guide_version,attribute,object,Coding guide version applied.
+06_Assessments,assessment_date,attribute,object,Date (YYYY-MM-DD) the grade was assigned.
+06_Assessments,audit_status,attribute,object,Verification state. Allowed: pending_second_coder_audit | audited_agreed | audited_resolved.
+07_Workflow_profiles,workflow_id,PK/FK,object,Core workflow (one row per core workflow).
+07_Workflow_profiles,observation_id,FK,object,Selected observation the profile describes.
+07_Workflow_profiles,hi_before_customer,attribute,Y/N,Customer approves before execution (Figure 7).
+07_Workflow_profiles,hi_during_customer,attribute,Y/N,"Customer intervenes during execution, e.g. hand-back or check-in (Figure 7)."
+07_Workflow_profiles,hi_during_operator,attribute,Y/N,Operator staff monitor or join during execution (Figure 7).
+07_Workflow_profiles,hi_after_customer,attribute,Y/N,"Customer acts after execution, e.g. revokes a token (Figure 7)."
+07_Workflow_profiles,hi_after_operator,attribute,Y/N,Operator or merchant support handles issues after execution (Figure 7).
+07_Workflow_profiles,fr_dispute_refund,attribute,agent_aware | delegated | NR,Dispute and refund handling (Figure 8A).
+07_Workflow_profiles,fr_disruption_rebooking,attribute,agent_aware | delegated | NR,Disruption and rebooking handling (Figure 8A).
+07_Workflow_profiles,fr_token_revocation,attribute,agent_aware | delegated | NR,Credential or token revocation (Figure 8A).
+07_Workflow_profiles,fr_record_reconciliation,attribute,agent_aware | delegated | NR,Record reconciliation after failure (Figure 8A).
+07_Workflow_profiles,ap_advance_mandate,attribute,Y/N,"Y when a source says the customer sets limits, conditions or a standing instruction beforehand and the agent can then pay without approving that specific transaction. Round 5 blind double coding."
+07_Workflow_profiles,ap_final_terms,attribute,Y/N,"Y when a source says the customer sees and approves the specific transaction (items or itinerary, amount, payee) before it executes. Round 5 blind double coding."
+07_Workflow_profiles,ap_handback,attribute,Y/N,Y when the agent prepares the transaction and the customer completes checkout or payment themselves. Round 5 blind double coding.
+07_Workflow_profiles,ap_reapproval_on_change,attribute,Y/N,"Y when a source explicitly says approval is asked again if price, payee, items or itinerary change after approval. Round 5 blind double coding."
+07_Workflow_profiles,timing_audit_status,attribute,object,double_coded_agreed or consensus_resolved for the four ap_* fields.
+07_Workflow_profiles,basis_claim_ids,FK list,object,Claims supporting the profile (semicolon-separated).
+07_Workflow_profiles,coding_source,attribute,object,How the profile was derived.
+07_Workflow_profiles,audit_status,attribute,object,double_coded_agreed (both coders agreed on all 9 fields) or consensus_resolved (at least one field settled by consensus); see coding_reliability/round4_profiles_agreement.csv.
+07_Workflow_profiles,note,attribute,object,Short justification.
+07_Workflow_profiles,outcome_independently_verified,attribute,Y/N,"Y when a source independent of the operator confirms the outcome of a specific transaction against merchant, processor or carrier records. N for all 22 workflows."

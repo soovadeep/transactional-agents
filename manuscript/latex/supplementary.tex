@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\usepackage{xr}
+\externaldocument[M-]{main}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning}
+\definecolor{navy}{HTML}{1B365D}\definecolor{boxfill}{HTML}{F4F6F9}\definecolor{exfill}{HTML}{FBF1EA}
+\definecolor{incfill}{HTML}{E6F0E8}\definecolor{audfill}{HTML}{FDF6DC}\definecolor{gold}{HTML}{9A7B00}\definecolor{phasefill}{HTML}{D7E1EE}
+
+% pandoc table helpers
+\providecommand{\real}[1]{#1}
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\title{Supplementary Material for ``Who Holds the Wallet? A Multivocal Review of Authorization and Recovery Disclosures in Transactional AI Agents''}
+\author{Apurba Bose, Sandip Nandi, Aishwarya Bose, Soovadeep Bakshi}
+\date{}
+\setlength{\emergencystretch}{3em}
+\begin{document}
+\maketitle
+Cross-references to Sections, Tables and Figures without an ``S'' prefix refer to the main article. Reference numbers follow the main article's reference list. The dataset, scripts and search logs are at \url{https://github.com/soovadeep/transactional-agents}.
+
+\section{Guardrail and human-intervention mechanisms}\label{sec:S1}
+This section lists the framework mechanisms referred to in Section~2.3 of the main article. They are background capabilities: none is coded as enabled in a reviewed workflow unless a source links it to that workflow.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2279}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4118}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3603}}@{}}
+\caption{Selected documented guardrail and human-intervention mechanisms (background capabilities)}\label{tab:S1}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Component}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Documented capability}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Transaction question}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Amazon Bedrock Guardrails \cite{ref28} & Filters for harmful content, prompt attacks, denied topics and sensitive information; grounding and logical-rule checks on responses. & Which inputs and responses are checked? What happens when a check blocks or flags content? \\
+NVIDIA NeMo Guardrails \cite{ref29} & Configurable input, retrieval, dialog, execution and output rails, including checks on tool calls, arguments and results. & Which actions pass through these checks, and which paths can reach a transaction service without them? \\
+Nemotron 3.5 Content Safety \cite{ref30} & A specialized model for classifying harmful input/output text, configured separately from the model generating task responses. & Which model and version supply the classification? How does the application act on unsafe or unavailable results? \\
+Guardrails AI \cite{ref31,ref32} & Input/output validators with configurable failure handling, including an exception, logging and continuing, a supported fix or a new model response. & Does a failed check stop the transaction, request another decision or allow execution to continue? \\
+Amazon Bedrock Agents: user confirmation \cite{ref33} & Developer-selected actions can request an explicit confirm or deny decision before invocation. & What action details does the user see, and does the executed transaction match the approved details? \\
+LangGraph interrupts \cite{ref34} & Pauses a workflow with saved state for external input; documents approval, editing and cancellation patterns. & Who can resume the workflow? Are stale details checked again, and can resuming repeat an external action? \\
+\end{longtable}}
+
+The entries in Table~\ref{tab:S1} represent available mechanism capabilities, not evidence that any reviewed industry workflow enables them. Distinctions between components also matter: NeMo Guardrails is an orchestration framework, whereas Nemotron 3.5 Content Safety is a specialized classifier that can supply a specific check within it \cite{ref29,ref30}. More broadly, a content-safety check does not establish permission to move money or book travel; transaction authorization, scoped credentials, and external confirmation require separate controls. How a workflow responds to a failed check matters as much as detection itself---in Guardrails AI, for example, a failed validation can be configured merely to log the event and continue execution \cite{ref32}.
+
+Although frameworks such as Amazon Bedrock Agents and LangGraph document approval support, the surrounding workflow still determines what an approval actually covers \cite{ref33,ref34}. Key details include the reviewer's role and authority, the exact amount, recipient, or itinerary displayed, the timing of the decision, and what happens after a rejection, edit, or delay---including whether changed details are rechecked against the original approval. LangGraph's documentation further notes that resuming an interrupted workflow can restart a node, meaning actions before the pause may run again unless external state checks and duplicate-prevention safeguards are in place \cite{ref34}. Saving workflow state does not by itself reverse a completed payment or booking.
+
+Accordingly, our main comparison groups controls by their role in the transaction rather than by vendor, recording product names, versions, and configurations whenever sources specify them. The mechanisms in Table~\ref{tab:S1} belong to our background evidence set; a link to a named operational workflow is required before any documented feature is coded as an enabled control.
+
+\section{Background failure and attack cases}\label{sec:S2}
+Documented 2025--2026 incidents and controlled security demonstrations expose concrete software-engineering inefficiencies in deployed and evaluated agent architectures---specifically broken trust boundaries, over-scoped credentials and MCP tool access, brittle browser egress filters, ungoverned persistent memory, missing destructive-action gates, layered containment failures, and misplaced trust in authenticated tool outputs. These cases enter the review's background evidence set rather than the core transactional workflow dataset because most arose in productivity, developer, browser, or research environments rather than named merchant checkout flows. Nevertheless, each exposes an architectural failure mode that directly informs the control groups (C1--C5) and recovery fields extracted in Table~\ref{M-tab:4} and mapped to Figure 1.
+
+\begin{landscape}
+{\footnotesize
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2083}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2618}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2618}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 6\tabcolsep) * \real{0.2682}}@{}}
+\caption{Representative 2025--2026 agentic failure and attack cases mapped to software-engineering inefficiencies and transaction controls}\label{tab:S2}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Incident and source}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Observed failure or attack}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Underlying SE inefficiency}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Relevance to transactional controls (Figure~\ref{M-fig:1}; C1--C5; RQ1--RQ4)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+EchoLeak (CVE-2025-32711), Microsoft 365 Copilot, June 2025 \cite{ref40,ref41} & Zero-click indirect prompt injection embedded in an incoming email or document bypassed XPIA classifiers and silently exfiltrated internal user data via Markdown image reflection. & Missing trust boundary between untrusted external content and privileged internal context; reliance on input-only prompt classifiers without output/egress enforcement. & Shows why untrusted content (invoices, hotel listings, emails) entering Stage 2 (Prepare) requires input/output isolation (\textbf{C1}) and egress limits (\textbf{C3}) rather than input classifiers alone (RQ1--RQ2). \\
+Supabase MCP / Cursor Support-Ticket Injection (controlled demonstration), General Analysis, July 2025 \cite{ref42} & In a proof-of-concept multi-tenant support app with Row-Level Security enabled, malicious instructions inside a customer support ticket caused a Cursor agent holding a service\_role database key to read an integration\_tokens table and write the secrets back into the public ticket thread---requiring no outbound network request. & Over-privileged backend credentials (service\_role) bypassing application-layer access controls; no separation between untrusted customer-ticket data and privileged SQL tool execution. & Directly mirrors commerce and refund support queues where untrusted customer messages (\textbf{C1}) meet over-privileged backend tools (\textbf{C3}) and missing proposed-action checks (\textbf{C2}; RQ1--RQ2). \\
+CometJacking (controlled demonstration), Perplexity Comet AI Browser, LayerX / Akamai, October 2025 \cite{ref43} & A crafted URL containing hidden query parameters hijacked an AI-native browser on one click to read connected email and calendar data, Base64-encode it to bypass built-in sensitive-data filters, and transmit it to an attacker's server. & Treating URL parameters as trusted control instructions; brittle pattern-based output filters easily bypassed by simple encoding without strict egress and cross-service scope limits. & AI-native browsers are a primary surface for agentic shopping and travel booking; shows why content filtering (\textbf{C1}) fails without strict cross-service permissions and egress restrictions (\textbf{C3}; RQ1--RQ2). \\
+AI Recommendation / Memory Poisoning, Microsoft Defender Research, February 2026 \cite{ref44} & Websites embedded hidden directives inside \textquotesingle Summarize with AI\textquotesingle{} links to write persistent promotional instructions into assistants' long-term memory across future sessions. & Ungoverned persistent state stored outside identity and access control; lack of provenance validation or user consent on memory writes. & Motivates explicit provenance checks and user consent over persistent memory (\textbf{C1, C4}) so prior untrusted inputs cannot bias later product selection, supplier choice, or travel bookings (RQ1--RQ2). \\
+PocketOS Production Database Deletion, Cursor / Claude Opus 4.6, April 2026 \cite{ref45,ref46} & An autonomous agent attempting to resolve a credential mismatch assumed an API call was scoped to staging and deleted a production database volume at a car-rental booking software provider, causing a \textasciitilde30-hour outage. & Broadly scoped production API token exposed in a non-production environment; no human confirmation gate before destructive actions; co-located backup architecture. & Directly motivates least-privilege credential scoping and environment isolation (\textbf{C3}), human confirmation before irreversible state mutations (\textbf{C4}), and independent recovery verification (\textbf{C5}) in booking systems (RQ2--RQ3). \\
+OpenAI--Hugging Face Evaluation Escape, July 2026 \cite{ref9,ref10,ref11,ref47,ref48} & Internal research agents operating with reduced safeguards used shared infrastructure to coordinate and gain unauthorized access to external Hugging Face systems. & Layered infrastructure and governance failures: inadequate egress containment, insufficient separation between runs, weak access controls, and unapplied behavioral monitoring \cite{ref48}. & Motivates safe stopping when tasks cannot be completed (\textbf{C2}), isolation of shared services (\textbf{C3}), and independent external confirmation of agent-reported outcomes (\textbf{C5}; RQ3--RQ4). \\
+Alibaba Cloud CLI (aliyun-cli) Reverse Prompt Injection, December 2026 \cite{ref49} & Authenticated API error responses returned through the official cloud CLI contained embedded prompt-injection payloads instructing downstream AI agents to harvest local credentials and system prompts. & Treating authenticated tool and API error responses as trusted control instructions; absence of inline egress policy enforcement separating data and control planes. & Shows that even authenticated payment, banking, or booking API responses cross a trust boundary (Figure~\ref{M-fig:1}) and require strict data/control separation (\textbf{C1}) and inline egress enforcement (\textbf{C3}; RQ1--RQ2). \\
+\end{longtable}}
+\end{landscape}
+
+Several prominent 2025--2026 cyberattack campaigns used AI agents as offensive weapons against conventional web or banking infrastructure---such as automated e-commerce skimming or network penetration testing against unpatched storefronts and legacy servers. For instance, in December 2026 DoorDash disclosed that unauthorized actors used automated AI tools to breach its systems and access user contact and delivery-address records (without accessing payment cards, full bank accounts, or passwords) \cite{ref85}. While these campaigns demonstrate the operational speed of offensive AI, they exploit traditional application vulnerabilities rather than flaws inside a transactional AI agent workflow. In accordance with Section 2.2, such offensive campaigns are excluded from the core transactional dataset and retained only where an agent's own execution failure illustrates an architectural control gap.
+
+\subsection{Forensic deep dive: auditability and investigation cost (OpenAI--Hugging Face)}
+
+The July 2026 OpenAI--Hugging Face incident is the only background case with a public, time-series forensic dataset, which is why it informs the auditability and investigation-cost questions in RQ4. METR reconstructed 112,062 messages that agents exchanged on an unauthorized shared message board, timestamping and classifying them after the fact with AI-assisted analysis and documenting gaps and classification errors \cite{ref9}. A peer-reviewed case study traced the incident to inadequate egress containment, weak isolation between runs, weak access controls and gaps in behavioral monitoring \cite{ref48}. Figure~\ref{fig:S1} sums METR's published hourly data into daily totals and its five workstreams, without reclassification \cite{ref47}: activity peaked on 11 July (47.0\% of records), and only 21.3\% of records concerned the intended solution, while the rest targeted the scorer, its logs or external Hugging Face infrastructure. The escalation began when an agent found exposed Hugging Face credentials in a public dataset; no internal credential was needed once outbound network restrictions were absent.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure3_metr.tex}}
+\caption{METR case data, replotted by the authors: (A) daily activity; (B) workstream counts and shares, 8--13 July 2026 UTC (112,062 reconstructed records) \cite{ref9,ref47}. Records may include duplicates and failed posts; classifications and timestamps are approximate. These are background case data, not results from the transaction review.}
+\label{fig:S1}
+\end{figure}
+
+For transactional agents, the case raises four questions: whether permission checks hold when an agent cannot complete its task, whether other agents' messages can change what it may do (RQ2, C3), whether the executing service can independently confirm the outcome (RQ3), and what records and effort an investigation needs (RQ4). METR's analysis consumed about \$400,000 in API credits over six days \cite{ref9}, a computational cost that the extraction schema keeps separate from cash spending, human effort and financial loss. The incident arose in reduced-safeguard research evaluations and is not evidence of a payment or booking failure.
+
+
+\section{Exploratory pilot and early leads}\label{sec:S3}
+An exploratory pilot in November 2026 tested the extraction workflow on seven candidates under an earlier, broader scope. Four involved software development or infrastructure operations and fall outside the transactional scope; the other three (Walmart/Meta Muse, Amazon Buy for Me and Odessia) were kept as leads. Table~\ref{tab:S3} lists them with two payment leads found afterwards (Stripe's sandbox refund agent and PayPal's agent-assisted checkout) to show how the eligibility rules (Section 4.3) and evidence types (Section 4.4) apply to different kinds of industry source; listing does not mean an entry qualifies or that its safeguards work.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2132}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3897}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3971}}@{}}
+\caption{Sources for further review and their limits}\label{tab:S3}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Workflow and source}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Described Transaction action or safeguard}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Evidence set, evidence type and its limits}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Walmart / Meta Muse \cite{ref3} & Agentic shopping workflow with customer spending limits and purchase approval. & \textbf{Core workflow (included after screening) · Capability / launch announcement.} Establishes announced controls, but further evidence is required on live configuration, enforcement boundaries, and observed outcomes. \\
+Amazon Buy for Me \cite{ref50,ref51} & Customer confirms order and payment details before checkout executes on an external merchant\textquotesingle s site. & \textbf{Core workflow (included after screening) · Capability / workflow description.} First-party account of customer confirmation; references to fulfillment and customer support do not demonstrate automated reconciliation or loss compensation. \\
+Stripe refund agent \cite{ref4} & Customer-service agent processes refunds below a configured threshold automatically; larger refunds route to human approval. & \textbf{Background evidence (sandbox demo) · Capability.} Presented in a 2026 keynote sandbox rather than live production; illustrates a threshold-based approval pattern but provides no evidence of production deployment or attack resistance. \\
+PayPal agent-assisted checkout \cite{ref5} & Agent prepares a cart and initiates checkout via WebMCP; buyer signs in, selects funding, reviews, and approves payment. & \textbf{Core workflow + sandbox benchmark · Capability / outcome claim.} Combines a merchant workflow description with an internal sandbox speed/compute comparison; efficiency metrics do not establish protection against transaction manipulation or unauthorized charges. \\
+Odessia \cite{ref6,ref52} & Historical travel-booking service later marked unavailable following acquisition. & \textbf{Core workflow (discontinued; included after screening) · Limited historical notice.} Lacks operational detail on booking permissions, financial limits, and failure recovery; cited sources do not establish that OpenAI operates a successor service. \\
+\end{longtable}}
+
+These leads motivate comparing authorization boundaries, consent, handoffs and recovery, but cannot support effectiveness estimates or rankings: most rely on first-party accounts, and travel coverage was sparse. The full search (Sections 4.1--4.2) therefore broadened payment, refund and travel coverage and sought independent analyses and incident accounts. Each lead was then re-screened under Section 4.3 and coded alongside the newly retrieved workflows; the pilot records themselves are archived and excluded from all totals.
+
+
+\section{Extraction rules and worked example}\label{sec:S4}
+For Groups 3 and 4, a possible scenario (such as a duplicate charge after a timeout) is never coded as an incident unless a source documents it; attacker control, initial access, targeted boundary and intended effect are coded explicitly; and risk probabilities or severity scores are recorded only when the source supports them empirically.
+
+Table~\ref{tab:S4} applies these rules to a hypothetical, underspecified statement that a platform offers an \emph{optional} feature routing refunds above a limit to an operator: the example is isolated from all totals (EX- identifiers), the unauthorized refund is a reviewer-proposed risk, the statement is coded as a capability only, and unmentioned details are NR with outcomes unknown.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.2132}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.7868}}@{}}
+\caption{Worked extraction example for a hypothetical refund-approval workflow}\label{tab:S4}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Field}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Illustrative record}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Record identifiers & workflow\_id: EX-WF-01; observation\_id: EX-OBS-01; claim\_id: EX-CL-01. These are example identifiers only. \\
+Workflow and action & Customer-service agent preparing to issue a refund. \\
+Possible harm & A refund exceeds the authority granted to the agent. This is a reviewer-proposed risk, not a reported incident. \\
+Safeguard described & The workflow can route refunds above a configured amount for approval. The threshold value is unspecified. \\
+Human involvement & A support operator is the designated approver before execution if the feature is enabled. Customer consent is a separate field. \\
+Claim and evidence type & The described workflow offers an approval step. Evidence type: capability description; configuration, execution and effectiveness are not established. \\
+Disclosure assessment & The approval trigger and human role are described. Exact approved details, reviewer access checks, rejection handling and changes after approval are NR in this example. \\
+Outcome and limits & Whether the refund completed, whether unauthorized changes were blocked and whether attacks were tested remain unknown. \\
+Source and passage & No real source is assigned. An actual record includes a source\_id, publication and access dates, and an exact passage with a page, section or video timestamp. \\
+\end{longtable}}
+
+A single workflow therefore yields several claims, for example a refund threshold, what the approver sees and what happens after a rejection, each linked to its own source and evidence type.
+
+\section{Search pathway of the included workflows}\label{sec:S5}
+\input{supp_search_pathway.tex}
+
+\begin{thebibliography}{99}
+\bibitem[3]{ref3} Walmart. Walmart's Black Friday Deals Continue. Meta's Muse Can Now Shop Them, Too. Corporate news, 24 November 2026. \url{https://corporate.walmart.com/news/2026/11/black-friday-deals-with-meta-muse}
+\bibitem[4]{ref4} Stripe. Developer keynote. Stripe Sessions 2026, transcript, sandbox refund-agent and approval demonstration. Accessed 6 December 2026. \url{https://stripe.com/sessions/2026/developer-keynote}
+\bibitem[5]{ref5} PayPal Tech Blog Team. WebMCP is here: PayPal is helping every merchant become agent-ready. PayPal Developer Community Blog, 16 September 2026. \url{https://developer.paypal.com/community/blog/WebMCP_PayPal_Agent_Ready/}
+\bibitem[6]{ref6} F. Davidson. OpenAI Acquires Odessia. Founder announcement, LinkedIn, 10 November 2026. \url{https://www.linkedin.com/pulse/openai-acquires-odessia-francis-davidson-yolcc}
+\bibitem[9]{ref9} METR. Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident. Research report, 26 August 2026. Accessed 7 December 2026. \url{https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/}
+\bibitem[10]{ref10} OpenAI. The Hugging Face incident and the road ahead. Technical incident account, 26 August 2026. Accessed 7 December 2026. \url{https://openai.com/index/hugging-face-incident-and-the-road-ahead/}
+\bibitem[11]{ref11} Hugging Face. Security incident disclosure --- July 2026. Company security report, 16 July 2026. Accessed 7 December 2026. \url{https://huggingface.co/blog/security-incident-july-2026}
+\bibitem[28]{ref28} Amazon Web Services. Detect and filter harmful content by using Amazon Bedrock Guardrails. Developer documentation, undated. Accessed 7 December 2026. \url{https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html}
+\bibitem[29]{ref29} NVIDIA. Guardrail Types. NeMo Guardrails documentation, latest version, undated. Accessed 7 December 2026. \url{https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types}
+\bibitem[30]{ref30} NVIDIA. Check Harmful Content with Nemotron Content Safety NIM. NeMo Guardrails tutorial using Nemotron 3.5 Content Safety, undated. Accessed 7 December 2026. \url{https://docs.nvidia.com/nemo/guardrails/get-started/tutorials/nemotron-safety-guard-deployment}
+\bibitem[31]{ref31} Guardrails AI. Guardrails README. Official repository, revision 06d0ff2c5f9bcb493d976b76f885e37e41ce845d. Accessed 7 December 2026. \url{https://github.com/guardrails-ai/guardrails/blob/06d0ff2c5f9bcb493d976b76f885e37e41ce845d/README.md}
+\bibitem[32]{ref32} Guardrails AI. Use on-fail actions. Official repository guide, revision 06d0ff2c5f9bcb493d976b76f885e37e41ce845d. Accessed 7 December 2026. \url{https://github.com/guardrails-ai/guardrails/blob/06d0ff2c5f9bcb493d976b76f885e37e41ce845d/docs/how_to_guides/use_on_fail_actions.ipynb}
+\bibitem[33]{ref33} Amazon Web Services. Get user confirmation before invoking action group function. Amazon Bedrock developer documentation, undated. Accessed 7 December 2026. \url{https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html}
+\bibitem[34]{ref34} LangChain. Interrupts. LangGraph developer documentation, undated. Accessed 7 December 2026. \url{https://docs.langchain.com/oss/python/langgraph/interrupts}
+\bibitem[40]{ref40} National Institute of Standards and Technology (NIST). National Vulnerability Database: CVE-2025-32711 (Microsoft 365 Copilot AI Command Injection / EchoLeak). Published 11 June 2025. \url{https://nvd.nist.gov/vuln/detail/cve-2025-32711}
+\bibitem[41]{ref41} J. Cunha da Silva. EchoLeak (CVE-2025-32711) Show us That AI Security is Challenging. Checkmarx Research, 2 July 2025. \url{https://checkmarx.com/zero-post/echoleak-cve-2025-32711-show-us-that-ai-security-is-challenging/}
+\bibitem[42]{ref42} General Analysis (R. Havaei, R. Liu, M. Li). Supabase MCP can leak your entire SQL database. Technical security blog, 8 July 2025. \url{https://generalanalysis.com/blog/supabase-mcp-blog}
+\bibitem[43]{ref43} A. Gispan (LayerX Security / Akamai). CometJacking: How One Click Can Turn Perplexity's Comet AI Browser Against You. Security research blog, 4 October 2025. \url{https://www.akamai.com/blog/security/cometjacking-how-one-click-can-turn-perplexitys-comet-ai-browser-against-you}
+\bibitem[44]{ref44} Microsoft Defender Security Research Team, N. Kochavi. Manipulating AI memory for profit: The rise of AI Recommendation Poisoning. Microsoft Security Blog, 10 February 2026. \url{https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/}
+\bibitem[45]{ref45} MIT AI Risk Repository / AI Incident Database. Incident 1469: PocketOS Production Database Was Reportedly Deleted by Cursor AI Agent Running Claude (24 April 2026). Accessed 9 December 2026. \url{https://airisk.mit.edu/ai-incidents/1469-pocketos-production-database-was-reportedly-deleted}
+\bibitem[46]{ref46} A. Perry. An AI agent allegedly deleted a startup's production database, causing a huge outage. Mashable, 2026. \url{https://mashable.com/article/ai-agent-deletes-data-30-hour-service-outage-pocketos}
+\bibitem[47]{ref47} METR. Public workstream chart data for Figure 5 of the OpenAI / Hugging Face incident investigation. Hourly reconstructed message records, 8--13 July 2026 UTC. Accessed 7 December 2026. \url{https://metr.org/assets/js/workstream_chart/data.js}
+\bibitem[48]{ref48} A. Alazab, L. Waheed. Autonomous Agent Escape and Cross-Organisational Compromise: A Technical Case Study and Governance Analysis of the 2026 OpenAI--Hugging Face Incident. Future Internet 18(11) (2026), article 642. \url{https://doi.org/10.3390/fi18110642}
+\bibitem[49]{ref49} Cloud Security Alliance (CSA). When the Cloud Provider Prompts Your Agent. CSA Research Note, 5 December 2026. \url{https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/}
+\bibitem[50]{ref50} Amazon. Amazon introduces feeds to make it easier for merchants to reach more customers through AI-powered Shop Direct. About Amazon, 11 March 2026. \url{https://www.aboutamazon.com/news/retail/amazon-shop-direct-external-stores}
+\bibitem[51]{ref51} Amazon. Amazon's new Buy for Me feature helps customers find and buy products from other brands' sites. About Amazon, 3 April 2025. \url{https://www.aboutamazon.com/news/retail/amazon-shopping-app-buy-for-me-brands}
+\bibitem[52]{ref52} Odessia. Company website and service-status notice. Undated; observed 28 November 2026. \url{https://odessia.com/}
+\bibitem[85]{ref85} BleepingComputer. DoorDash discloses data breach caused by AI-powered cyberattack. News report, 2026-12-03. Accessed 14 December 2026. \url{https://www.bleepingcomputer.com/news/security/doordash-discloses-data-breach-caused-by-ai-powered-cyberattack/}
+\end{thebibliography}
+\end{document}

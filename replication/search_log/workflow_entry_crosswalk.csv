@@ -1,0 +1,25 @@
+workflow_id,workflow_name,entry_route,retrieved_by_rerun,rerun_records
+WF-01,Walmart / Meta Muse,exploratory pilot lead (Nov 2026),Y,G6 rank 1 (known_core_workflow)
+WF-02,Amazon Buy for Me,exploratory pilot lead (Nov 2026),Y,G6:12 full text (Alexa for Shopping; new observation)
+WF-03,PayPal WebMCP,lead found after the pilot,N,
+WF-04,Odessia,exploratory pilot lead (Nov 2026),Y,"G3 rank 5; G6 ranks 18, 41, 44 (known_core_workflow)"
+WF-05,Priceline Penny,original search (Nov-Dec 2026; query-level log incomplete),N,
+WF-06,Mindtrip Book Anything,original search (Nov-Dec 2026; query-level log incomplete),N,
+WF-07,Mastercard Agent Pay,original search (Nov-Dec 2026; query-level log incomplete),Y,"G1 ranks 3, 13 (known); G1:27, G1:29 full text (new observations)"
+WF-08,Visa Intelligent Commerce,original search (Nov-Dec 2026; query-level log incomplete),Y,G1:1 full text (known_core_workflow)
+WF-09,Klarna AI Assistant,original search (Nov-Dec 2026; query-level log incomplete),N,
+WF-10,OpenAI ChatGPT Wallet,original search (Nov-Dec 2026; query-level log incomplete),Y,"G1 ranks 11, 23; G6 ranks 22, 28 (known)"
+WF-11,Google AI Mode / UCP,original search (Nov-Dec 2026; query-level log incomplete),Y,"G1 ranks 9, 35; G3 rank 19 (known)"
+WF-12,Perplexity Instant Buy,original search (Nov-Dec 2026; query-level log incomplete),N,
+WF-13,Otto the Agent,original search (Nov-Dec 2026; query-level log incomplete),Y,G3 rank 10 (known)
+WF-14,Constructor Agentic Checkout,re-run 13 Dec 2026,Y,G1:18 full text
+WF-15,BLIK agentic payment pilot,re-run 13 Dec 2026,Y,G1:22 full text
+WF-16,Microsoft Copilot Checkout,re-run 13 Dec 2026,Y,G1:39 full text
+WF-17,Voyagier VIA,re-run 13 Dec 2026,Y,G3:2 full text
+WF-18,Booking Holdings Vayo,re-run 13 Dec 2026,Y,G3:26 full text
+WF-19,HTS Assist,re-run 13 Dec 2026,Y,G3:42 full text
+WF-20,Instinct personal agent,re-run 13 Dec 2026,Y,G6:34 full text
+WF-21,Ryt AI,re-run 13 Dec 2026,Y,arXiv:2510.07645 full text
+WF-22,Navan Edge,exclusion audit (AU-096 listicle),N,not retrieved directly; named in an excluded record
+WF-23,Google AI Mode hotel booking,re-check of known_core_workflow results (17 Dec 2026),Y,G3 rank 1 (first logged as WF-11 family)
+WF-24,Expedia hotels on Meta Muse,"re-run full text, split from WF-01 (17 Dec 2026)",Y,G3:27 full text (first logged as WF-01 observation)

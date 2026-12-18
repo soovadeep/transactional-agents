@@ -1,0 +1,51 @@
+%% Figure 4: relational dataset schema (hand-drawn TikZ).
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  tbl/.style={draw=navy, line width=0.5pt, rounded corners=2pt, align=left, text width=46mm,
+              minimum height=31mm, inner sep=4pt, anchor=north},
+  badge/.style={fill=navy, text=white, font=\scriptsize\sffamily\bfseries, rounded corners=1.5pt,
+                inner sep=1.4pt, minimum height=3.6mm},
+  pk/.style={fill=navy, text=white, font=\tiny\sffamily\bfseries, rounded corners=1pt, inner sep=1.2pt, minimum width=5mm},
+  fk/.style={pk, fill=navy!60},
+  arr/.style={->, draw=navy, line width=0.7pt, rounded corners=2pt},
+  lab/.style={fill=white, font=\scriptsize\sffamily\bfseries, text=navy, inner sep=1pt},
+]
+\newcommand{\keytag}[2]{{\setlength{\fboxsep}{1.2pt}\colorbox{#1}{\makebox[4.5mm]{\textcolor{white}{\tiny\sffamily\bfseries #2}}}}}
+\newcommand{\PK}[1]{\keytag{navy}{PK}\ \texttt{#1}}
+\newcommand{\FK}[1]{\keytag{navy!60}{FK}\ \texttt{#1}}
+\def\xa{2.6} \def\xb{8.3} \def\xc{14.0}
+%% top row
+\node[tbl, fill=boxfill] (W) at (\xa,0) {\textbf{\normalsize 1. Workflows}\\[3pt]
+  \PK{workflow\_id}\\ \FK{org\_id}\\[3pt]
+  Organization, domain, transactional task};
+\node[tbl, fill=boxfill] (O) at (\xb,0) {\textbf{\normalsize 2. Observations}\\[3pt]
+  \PK{observation\_id}\\ \FK{workflow\_id}\\[3pt]
+  Version, operating status, deployment and observation dates};
+\node[tbl, fill=boxfill] (C) at (\xc,0) {\textbf{\normalsize 3. Claims}\\[3pt]
+  \PK{claim\_id}\\ \FK{observation\_id}\\[3pt]
+  extraction group, claim statement, evidence type};
+%% bottom row
+\node[tbl, fill=incfill] (A) at (\xa,-4.6) {\textbf{\normalsize 4. Assessments}\\[3pt]
+  \PK{assessment\_id}\\ \FK{observation\_id}\\ \FK{claim\_id} {\scriptsize(optional)}\\[3pt]
+  Disclosure code (D/P/NR/NA), coder, guide version};
+\node[tbl, fill=exfill] (S) at (\xb,-4.6) {\textbf{\normalsize 6. Sources}\\[3pt]
+  \PK{source\_id}\\[3pt]
+  Title, organization, category, peer-review status, dates, URL};
+\node[tbl, fill=exfill] (E) at (\xc,-4.6) {\textbf{\normalsize 5. Evidence\_links}\\[3pt]
+  \PK{link\_id}\\ \FK{claim\_id}\\ \FK{source\_id}\\ \FK{evidence\_family\_id}\\[3pt]
+  Stance and passage locator};
+%% extraction group badges
+\foreach \n/\t in {W/G1, O/G1, C/{G2--G9, G11--G12}, A/G10, E/{G10, M:N bridge}, S/Traceability}
+  \node[badge, anchor=south east] at ([xshift=-1.5mm, yshift=-0.2mm]\n.north east) {\t};
+%% relations
+\draw[arr] (W) -- node[lab, above]{1\,:\,N} (O);
+\draw[arr] (O) -- node[lab, above]{1\,:\,N} (C);
+\draw[arr] (C) -- node[lab, right]{1\,:\,N} ([yshift=4mm]E.north);
+\draw[arr] (S) -- node[lab, above]{1\,:\,N} (E);
+\coordinate (a1) at ($(A.north)+(-0.6,0.4)$); \coordinate (a2) at ($(A.north)+(0.6,0.4)$);
+\coordinate (m1) at ($(O.south)+(0,-0.35)$); \coordinate (c0) at ($(C.south)+(-1.2,0)$);
+\coordinate (m2) at ($(c0)+(0,-0.75)$);
+\draw[arr] (O.south) -- (m1) -- node[lab]{1\,:\,N} (m1 -| a1) -- (a1);
+\draw[arr, dashed] (c0) -- (m2) -- node[lab, pos=0.35]{0..1\,:\,N} (m2 -| a2) -- (a2);
+\end{tikzpicture}

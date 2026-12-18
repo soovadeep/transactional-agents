@@ -1,0 +1,36 @@
+\textbf{Searches that ran.} The protocol (supplement file \texttt{02\_search\_strategy\_and\_boolean\_strings.md}) describes a primary query (agent AND deployment AND domain terms), a secondary recall query (agent AND domain) and a supplementary safeguard query (agent AND domain AND safety terms). The documented re-run of 13 December 2026 did not run these three queries separately. For each of Scopus, Web of Science, ACM Digital Library, IEEE Xplore and arXiv it ran one combined string, agent terms AND domain terms AND (deployment OR safeguard terms), as listed in section 3 of that file and logged in \texttt{search\_log\_rerun.csv}; the secondary recall query was not run. Grey literature was searched with six fixed Google queries (G1--G6), first five result pages each. The original searches of November--December 2026 that produced the first 13 workflows were not logged at query level, so their exact strings and counts cannot be reported.
+
+\textbf{How each workflow entered the corpus.} Table~\ref{tab:S5} gives the entry route of every included workflow and whether the re-run retrieved it. Of the 13 workflows from the original search, the re-run retrieved 8 (WF-01, 02, 04, 07, 08, 10, 11, 13); 5 were not retrieved (WF-03 PayPal WebMCP, WF-05 Priceline Penny, WF-06 Mindtrip, WF-09 Klarna, WF-12 Perplexity Instant Buy). Their inclusion rests on the original search and the pilot, which we cannot reproduce from logs; each still meets the four eligibility criteria on the cited sources. The re-run added WF-14--WF-21; the exclusion audit added WF-22; a re-check of the re-run results first logged as known workflows added WF-23; and splitting the Expedia-on-Muse observation from WF-01 created WF-24.
+
+{\small
+\begin{longtable}{@{}p{1.2cm}p{3.6cm}p{4.4cm}p{1.1cm}p{5.2cm}@{}}
+\caption{Entry route of each included workflow and retrieval by the 13 December 2026 re-run (\texttt{workflow\_entry\_crosswalk.csv}). Record references give the Google query and result rank (G\#:rank) or database record.}\label{tab:S5}\\
+\toprule
+\textbf{ID} & \textbf{Workflow} & \textbf{Entry route} & \textbf{Re-run} & \textbf{Re-run records}\\
+\midrule\endhead
+\bottomrule\endlastfoot
+WF-01 & Walmart / Meta Muse & exploratory pilot lead (Nov 2026) & Y & G6 rank 1 (known\_core\_workflow) \\
+WF-02 & Amazon Buy for Me & exploratory pilot lead (Nov 2026) & Y & G6:12 full text (Alexa for Shopping; new observation) \\
+WF-03 & PayPal WebMCP & lead found after the pilot & N & --- \\
+WF-04 & Odessia & exploratory pilot lead (Nov 2026) & Y & G3 rank 5; G6 ranks 18, 41, 44 (known\_core\_workflow) \\
+WF-05 & Priceline Penny & original search (Nov-Dec 2026; query-level log incomplete) & N & --- \\
+WF-06 & Mindtrip Book Anything & original search (Nov-Dec 2026; query-level log incomplete) & N & --- \\
+WF-07 & Mastercard Agent Pay & original search (Nov-Dec 2026; query-level log incomplete) & Y & G1 ranks 3, 13 (known); G1:27, G1:29 full text (new observations) \\
+WF-08 & Visa Intelligent Commerce & original search (Nov-Dec 2026; query-level log incomplete) & Y & G1:1 full text (known\_core\_workflow) \\
+WF-09 & Klarna AI Assistant & original search (Nov-Dec 2026; query-level log incomplete) & N & --- \\
+WF-10 & OpenAI ChatGPT Wallet & original search (Nov-Dec 2026; query-level log incomplete) & Y & G1 ranks 11, 23; G6 ranks 22, 28 (known) \\
+WF-11 & Google AI Mode / UCP & original search (Nov-Dec 2026; query-level log incomplete) & Y & G1 ranks 9, 35; G3 rank 19 (known) \\
+WF-12 & Perplexity Instant Buy & original search (Nov-Dec 2026; query-level log incomplete) & N & --- \\
+WF-13 & Otto the Agent & original search (Nov-Dec 2026; query-level log incomplete) & Y & G3 rank 10 (known) \\
+WF-14 & Constructor Agentic Checkout & re-run 13 Dec 2026 & Y & G1:18 full text \\
+WF-15 & BLIK agentic payment pilot & re-run 13 Dec 2026 & Y & G1:22 full text \\
+WF-16 & Microsoft Copilot Checkout & re-run 13 Dec 2026 & Y & G1:39 full text \\
+WF-17 & Voyagier VIA & re-run 13 Dec 2026 & Y & G3:2 full text \\
+WF-18 & Booking Holdings Vayo & re-run 13 Dec 2026 & Y & G3:26 full text \\
+WF-19 & HTS Assist & re-run 13 Dec 2026 & Y & G3:42 full text \\
+WF-20 & Instinct personal agent & re-run 13 Dec 2026 & Y & G6:34 full text \\
+WF-21 & Ryt AI & re-run 13 Dec 2026 & Y & arXiv:2510.07645 full text \\
+WF-22 & Navan Edge & exclusion audit (AU-096 listicle) & N & not retrieved directly; named in an excluded record \\
+WF-23 & Google AI Mode hotel booking & re-check of known\_core\_workflow results (17 Dec 2026) & Y & G3 rank 1 (first logged as WF-11 family) \\
+WF-24 & Expedia hotels on Meta Muse & re-run full text, split from WF-01 (17 Dec 2026) & Y & G3:27 full text (first logged as WF-01 observation) \\
+\end{longtable}}

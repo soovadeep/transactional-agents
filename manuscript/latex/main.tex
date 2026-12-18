@@ -1,0 +1,872 @@
+%% Manuscript source for Information and Software Technology (Elsevier).
+%% Converted from IST_Transactional_Agents_Safety_Security_Manuscript_v1.1_REVISED.docx.
+%% ---------------------------------------------------------------------------
+%% OPEN ITEMS BEFORE SUBMISSION (updated 14 Dec 2026)
+%%  (none)
+%% ---------------------------------------------------------------------------
+\documentclass[preprint,12pt]{elsarticle}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\usepackage{etoolbox}
+\usepackage{lineno}
+\usepackage{pdflscape}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,backgrounds,calc,positioning}
+\definecolor{navy}{HTML}{1B365D}\definecolor{boxfill}{HTML}{F4F6F9}\definecolor{exfill}{HTML}{FBF1EA}
+\definecolor{incfill}{HTML}{E6F0E8}\definecolor{audfill}{HTML}{FDF6DC}\definecolor{gold}{HTML}{9A7B00}\definecolor{phasefill}{HTML}{D7E1EE}
+
+% pandoc table helpers
+\providecommand{\real}[1]{#1}
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+
+\journal{Information and Software Technology}
+\input{counts.tex}
+
+\setlength{\emergencystretch}{3em}
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Who Holds the Wallet? A Multivocal Review of Authorization and Recovery Disclosures in Transactional AI Agents}
+
+\author[aff1]{Apurba Bose}
+\author[aff1]{Sandip Nandi}
+\author[aff1]{Aishwarya Bose}
+\author[aff1]{Soovadeep Bakshi\corref{cor1}}
+\cortext[cor1]{Corresponding author.}
+\ead{soovadeep.bakshi@utexas.edu}
+\affiliation[aff1]{Independent Researcher}
+
+\begin{abstract}
+\textbf{Context:} AI agents now prepare purchases, initiate payments, issue refunds and change travel bookings on users' behalf. Because they hold delegated financial authority, how their actions are authorized and how failures are handled are central software-engineering questions.
+\textbf{Objective:} To identify what public sources disclose about the authorization boundaries, preventive checks and failure responses of deployed transactional agents in payments, commerce and travel, and how strong that evidence is.
+\textbf{Method:} A multivocal literature review of four bibliographic databases, arXiv and bounded grey-literature searches (1 January 2022 to 10 December 2026; documented re-run 13 December 2026). Eligible workflows were coded into an open relational dataset that separates five evidence types, grades disclosure (D/P/NR/NA) with blind double coding, and records source independence at three levels.
+\textbf{Results:} We included \nSrc{} core sources (\nGrey{} grey literature) covering \nWF{} workflows of \nOrg{} organizations. Among these disclosures, pre-execution customer approval was the most frequently reported authorization mechanism (\nHiBeforeCust{} of \nWF{} workflows), while checks on proposed actions (\nWfDPTwo{} workflows) and input and output checks (\nWfDPOne{}) were rarely reported. Token and spending restrictions appear mainly in payment-network and wallet layers. Failure response was mostly delegated to merchants and card networks; no workflow reported record reconciliation after an uncertain outcome. \nEvCap{} of \nClaims{} claims describe capabilities only, \nIndSel{} workflows have an independently corroborated graded claim, none has an independently verified transaction outcome, and no source reports a workflow-specific adversarial test rate.
+\textbf{Conclusion:} Public disclosures describe what organizations say their agents do, not how reliably the safeguards work. We release the dataset and a 10-item reporting checklist covering approval binding, externally enforced limits, reconciliation of uncertain outcomes and test conditions.
+\end{abstract}
+
+\begin{highlights}
+\item Multivocal review of \nWF{} deployed agent workflows in payments, commerce and travel
+\item Pre-execution customer approval is the most reported authorization mechanism
+\item Checks on proposed actions and agent-aware reconciliation are rarely disclosed
+\item No graded workflow has an independently verified transaction outcome
+\item Open relational dataset and a 10-item reporting checklist for transactional agents
+\end{highlights}
+
+\begin{keyword}
+transactional AI agents \sep safety and security \sep payments \sep commerce \sep travel booking \sep software engineering \sep multivocal literature review
+\end{keyword}
+
+\end{frontmatter}
+
+\linenumbers
+
+\section{Introduction}
+
+Software systems increasingly integrate artificial intelligence (AI) agents that do not merely generate text or recommendations but plan steps, invoke external tools and act on a user's behalf. In payments, electronic commerce and travel booking, an agent can prepare a cart, initiate a transfer, issue a refund or modify a reservation across third-party services. Because these workflows delegate authority over money, personal data and binding commitments, conventional software-engineering guarantees such as least-privilege access, explicit authorization, state consistency and reliable recovery become critical. Harm can arise from accidental failures (duplicate execution, unintended fees) or from adversarial manipulation (untrusted content redirecting an action, misuse of granted credentials), so how transactional agents prevent, detect and recover from both is a central engineering question.
+
+A critical boundary separates \emph{\textbf{advisory assistance}}, such as researching products, comparing fares or drafting a cart, from \emph{\textbf{delegated execution}}, where an agent pays, completes checkout or changes a reservation. E-commerce research \cite{ref1} and consumer reporting \cite{ref2} note that users and systems remain reluctant to grant agents autonomous spending authority: a request for recommendations is not permission to commit funds. Enterprise platforms draw the same line; Databricks' December 2026 \emph{Genie for Financial Services} restricts its Context Engines to read-only operation, without approving credit, placing trades or filing suspicious-activity reports \cite{ref84}.
+
+Company reports show the boundary in practice. Walmart allowed shopping through Meta's Muse from the 2026 Black Friday, with spending limits and purchase approval \cite{ref3}. Stripe's 2026 keynote showed a sandbox customer-service agent that refunded small amounts automatically and sent larger refunds for human approval \cite{ref4}. For PayPal Store Sync merchants using WebMCP, an agent searches, prepares a cart and starts checkout before handing off to PayPal, where the buyer signs in, reviews and approves payment; PayPal reports an internal sandbox benchmark of roughly 2x faster completion and 4.6x lower compute than interface navigation \cite{ref5}. In travel, OpenAI acquired Odessia \cite{ref6}, Priceline's Penny books within a conversation \cite{ref7}, and Mindtrip describes an agent that navigates travel sites and books with customer approval \cite{ref8}.
+
+These deployments raise concrete questions. Does changing the amount or recipient require new approval? How are unauthorized purchases detected? What happens when a booking only partly completes or a refund fails? This review distinguishes which safeguards a platform offers, which are enabled in a workflow, and what tests or observations show that they work.
+
+Providers are already confronting these boundaries. In October 2026, after reports that third-party agents were logging into customer accounts with shared credentials, Morgan Stanley and Charles Schwab reported blocking such agents, Citi said it does not allow them to transact and JPMorgan Chase said it restricts them \cite{ref13,ref86}; Wells Fargo made customers responsible for authorizing and revoking agents \cite{ref12}, and United Airlines prohibited unauthorized third-party agents from booking or changing flights \cite{ref14}. Incidents outside transactions, such as agents gaining unauthorized access to Hugging Face systems during OpenAI\textquotesingle s July 2026 evaluations \cite{ref9,ref10,ref11}, bear on the same questions of permissions, isolation and trustworthy records.
+
+Existing literature examines industrial agent deployments and safety disclosures \cite{ref1,ref15,ref16,ref17,ref18,ref19}, runtime enforcement \cite{ref20,ref21}, threat taxonomies \cite{ref22} and controlled safety or prompt-injection benchmarks \cite{ref23,ref24}. These studies largely address general-purpose agents or laboratory settings rather than how real payment, commerce and travel workflows enforce permissions, approvals and recovery.
+
+Our central question is how agents that handle payments, purchases and bookings are prevented from causing harm through mistakes or attacks, and what evidence shows whether those protections work. We conduct a multivocal literature review \cite{ref25} that combines academic evaluations with practitioner accounts of deployed workflows. It produces (1) a structured, traceable dataset linking agent actions, harms and threat assumptions to safeguards, human approvals, recovery steps and supporting evidence, and (2) a reporting checklist for agent permissions, attack assumptions and testing conditions, offered as a transparency aid rather than a certification of safety.
+
+\section{Scope and research questions}
+
+\subsection{Definitions}
+
+Operational safety here means minimizing the risk that an agent causes harm, such as financial loss, disclosure of private data, data corruption or service disruption, through its actions or omissions while executing a payment, purchase or booking, in line with the risk-based view of the NIST AI Risk Management Framework \cite{ref26}. Reliability means performing the intended task accurately and consistently; security means protecting data and systems from unauthorized access, change, misuse or disruption. The two overlap but are distinct: a duplicate payment caused by a software error is a reliability failure, whereas the same payment induced by an adversary is a security risk. The dataset therefore records task completion, unauthorized behavior and harmful outcomes separately. Four concepts structure the review:
+
+\textbf{Threat model.} An adversary may target the agent by manipulating documents it reads, tool responses, stored memory or connected services. Prompt injection embeds instructions in untrusted content; AgentDojo shows that data returned by tools, such as bank transaction records, hotel reviews or emails, can carry them \cite{ref24}. Alternatively, a malicious user or compromised account may misuse the agent's legitimate tools, identity or credentials, reflecting OWASP's separation of tool misuse from identity and access abuse \cite{ref22}.
+
+\textbf{System scope.} An AI agent is software that uses a trained model to choose actions or tools toward a goal and adapts later steps to what it observes. An eligible workflow prepares, authorizes, executes, changes or reverses a payment, purchase or booking, with one or several agents. Rule-based automation in which no model selects actions is excluded, but deterministic controls around the agent (approval gates, tool restrictions, hard-coded rules) count as part of the agent system.
+
+\textbf{Control architecture.} An \emph{authority boundary} defines what an agent may do, which resources it may use and whose permission is required; a \emph{trust boundary} separates components or data of different trust, such as an external invoice and an internal payment-approval service. A prompt telling an agent not to refund more than \$500 can fail under injection or model error, whereas a separate check in the payment service can reject the request deterministically; the effectiveness of either needs evidence.
+
+\textbf{Evidence standard.} Five evidence types (requirement, capability, configuration, execution report, outcome claim; Section~4.4) separate policy statements from observed protection.
+
+Figure~\ref{fig:1} maps these concepts onto a five-stage workflow (request, prepare, authorize, execute, verify): untrusted content enters during preparation, the permission boundary separates drafting a transaction from authorizing it, changes require rechecking, and failed or uncertain outcomes lead to recovery. Section~2.3 defines the control groups C1--C5.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure1_workflow.tex}}
+\caption{Conceptual transaction workflow, permission boundary, and recovery path. Badges mark where each control group (Section 2.3) applies; if details change after preparation, authorization is rechecked (C2) and renewed when needed (C4).}
+\label{fig:1}
+\end{figure}
+
+\subsection{Domain eligibility and operating boundaries}
+
+The review examines transactional workflows across payments (initiating payments, processing transaction-linked invoices, issuing refunds, and resolving unclear statuses), commerce (preparing carts, purchasing, subscriptions, returns, and related support), and travel (reservations, itinerary changes, cancellations, and associated payments). Across these domains, we compare who authorizes actions, what sensitive data an agent accesses, when a financial obligation arises, whether actions are reversible, and when human intervention is required. Eligibility depends on the transaction actions an agent performs rather than the organization's industry sector alone.
+
+Candidate cases must involve an identifiable transaction workflow. We exclude general coding agents, infrastructure operations, and internal analytics---even inside banks, merchants, or travel providers---along with non-transactional recommendations, physical robotics, and vague announcements lacking a concrete workflow. Sandbox demonstrations, simulated attacks, and payment protocols are included for background context or method design, but they do not establish live operational behavior. Documented operational pilots, production systems, and discontinued services qualify if they meet the same workflow and source criteria, though these operating states require separate interpretation. Inclusion does not require positive or quantitative results, preventing bias toward success stories and keeping reporting gaps visible.
+
+Accidental mistakes and attacks remain distinct throughout: a wrong recipient or duplicate request can happen by accident, whereas an attacker may alter invoice instructions, misuse credentials or reuse an authorization. Payment protocols such as AP2 v0.2 specify how permission can be tied to a specific checkout \cite{ref27}, but a protocol requirement does not show that a deployed system follows it, and a signed request alone does not prove that a payment is correct or reversible. Card-network security and fraud models qualify only when linked to an eligible agent workflow.
+
+
+\subsection{Guardrails and human intervention}
+To operationalize the control architecture defined in Section 2.1 for our research questions (RQ2--RQ3), we organize transactional safeguards into five functional groups: checks on inputs and outputs (\textbf{C1}); checks on proposed tool actions (\textbf{C2}); restrictions on access and communication (\textbf{C3}); human decisions (\textbf{C4}); and checks on outcomes and recovery (\textbf{C5}). Guardrails inspect or restrict an agent's behavior while it operates; a single framework may support several of these control groups, and a workflow may combine multiple frameworks. Figure~\ref{fig:1} maps where these five control groups apply across the transaction lifecycle.
+
+Human intervention occurs at three distinct stages. \textbf{Before execution}, a customer grants consent or an authorized reviewer approves a specific payment, purchase, or booking. \textbf{During execution}, altered terms, policy exceptions, uncertainty, or repeated failures may trigger review or transfer control to an operator. \textbf{After execution}, support or incident-response staff may resolve disputed charges, reconcile records, arrange refunds, or investigate misuse. Crucially, customer consent and an operator's authority to resolve an exception are separate decisions.
+
+Supplementary Section~S1 (Table~S1) lists documented framework mechanisms for these controls (Amazon Bedrock Guardrails and Agents \cite{ref28,ref33}, NVIDIA NeMo Guardrails \cite{ref29}, Nemotron Content Safety \cite{ref30}, Guardrails AI \cite{ref31}, LangGraph interrupts \cite{ref34}) and shows why they are capabilities rather than evidence of workflow protection: a failed check can be configured only to log and continue \cite{ref32}, and resuming an interrupted workflow can repeat an external action unless duplicate-prevention checks exist \cite{ref34}. A documented feature is coded as an enabled control only when a source links it to a named operational workflow.
+
+\subsection{Research questions}
+
+Building on Sections 2.1--2.3, the review asks what public sources disclose about deployed transactional agents. Each question is answered from disclosures, not from observation of the systems, so a missing answer means "not reported", not "absent".
+
+\textbf{RQ1 --- Actions and documented harms.} Which payment, purchase and booking actions do the sampled workflows perform, and which accidental failures, attacks or misuses are documented for them?
+
+\textbf{RQ2 --- Authorization and prevention.} Which authorization boundaries and preventive checks (customer approval and its timing, spending limits, scoped credentials, checks on proposed actions, input and output checks) do the sources report for each workflow, and with how much detail?
+
+\textbf{RQ3 --- Failure response.} Which mechanisms do the sources report for disputes and refunds, disruptions and rebooking, credential revocation and record reconciliation, and are they handled by the agent or delegated to merchants, banks or support staff?
+
+\textbf{RQ4 --- Strength of evidence.} What kind of evidence (capability, configuration, execution report or outcome claim) supports these disclosures, how much of it is independent of the operator, and does any source report test denominators, attack assumptions or independently verified transaction outcomes?
+
+Answering these questions requires tracing each workflow from its permitted actions and protected resources to its failure or attack scenarios, permission and trust boundaries, enabled safeguards, recovery steps, and supporting evidence.
+
+Figure~\ref{fig:2} illustrates how representative failures and attacks (\textbf{RQ1}) map to the control questions (\textbf{RQ2}) and response steps (\textbf{RQ3}) examined in this review, while \textbf{RQ4} assesses the evidence supporting each link. As noted in Section 2.1, a single event may involve an accidental error, an attack, or both.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure2_mapping.tex}}
+\caption{Analytical mapping of representative transaction failures and attacks (RQ1) to control questions (RQ2), response steps (RQ3), and cross-cutting evidence verification (RQ4), cross-referenced to control groups C1--C5 (Section 2.3). The examples define what the review examines; they do not establish that a listed control is present or effective in any named system.}
+\label{fig:2}
+\end{figure}
+
+\section{Related work and proposed contribution}
+
+Existing research on industrial agents spans practitioner surveys, deployment indexes, and architectural reviews. Pan et al.'s \emph{Measuring Agents in Production} examines why organizations adopt agents, their technical choices, evaluation practices, and deployment challenges through direct practitioner evidence \cite{ref15}. Public research and grey-literature accounts offer a complementary approach: assembling named, dated workflows that readers can trace to primary sources, even though public records capture less internal organizational context than interviews. The \emph{2025 AI Agent Index} similarly demonstrates the value of source-linked safety disclosures and gap analysis, but it focuses on publicly available, general-purpose products \cite{ref16,ref19}. Tang et al. survey industrial applications, technical foundations, and capability maturity \cite{ref17}, while Zhu et al. review multi-agent coordination, state management, and vendor claims versus independent evidence \cite{ref18}. Consequently, broad industry coverage, source tracing, and evidence labels do not by themselves establish novelty; our review shifts the unit of comparison from the general-purpose product to the organization-specific workflow---including internal systems and tailored configurations of commercial platforms---and traces each assigned action to the safeguards restricting it and the completeness of supporting evidence.
+
+Domain-specific work overlaps more directly with transactional workflows. Balaskas examines agentic commerce in terms of delegated tasks, transactional capability, and consumer effects \cite{ref1}, supporting cross-domain comparisons of authorization, financial obligations, cancellation, and recovery across payments, commerce, and travel. In payment security, Aviv et al. analyze AP2 v0.2 and distinguish two separate questions: whether a signed transaction can be altered after authorization, and whether an attacker can manipulate the information presented before approval \cite{ref35}. Their preprint reports controlled test-environment analysis rather than production incident evidence. Across both lines of work, protocol guarantees and domain analyses do not automatically transfer across workflows or platforms; they must still be linked to documented deployments, enabled controls, and observed response outcomes.
+
+A substantial body of work addresses agent safety and security through benchmarks, threat taxonomies, and enforcement mechanisms. Agent-SafetyBench and AgentDojo provide controlled evaluation environments for safety and prompt-injection defenses \cite{ref23,ref24}, OWASP catalogs agentic threat categories for practitioners \cite{ref22}, Dantas et al. survey specification, verification, and enforcement \cite{ref20}, and \emph{Beyond Guardrails} reviews action control, isolation, policy enforcement, and partial-completion effects \cite{ref21}. Mechanism-focused studies such as AgentSpec further define structured runtime rules with triggers, conditions, and enforcement \cite{ref36}. While these studies establish threat models and testable control mechanisms, they do not show whether named payment, commerce, or travel workflows adopt those frameworks or achieve comparable protection under operational conditions.
+
+Beyond runtime safety benchmarks, recent software-engineering evaluations highlight three additional dimensions directly relevant to transactional workflows: trace auditability, state consistency, and tool-interface security. For post-hoc investigation, TRAIL evaluates whether automated reviewers can localize errors inside long execution traces \cite{ref37}, complementing our RQ4 focus on auditability and independent verification of transaction outcomes. Beyond adversarial manipulation, multi-step workflows rely on accurate cross-platform state tracking; MEMTRACK evaluates long-term memory and state consistency in dynamic multi-platform environments \cite{ref38}, illustrating how stale or inconsistent state---such as acting on a superseded invoice amount, an already submitted payment, or an outdated flight date---can cause operational harm even without an attacker. Finally, security evaluations extending prompt-injection testing from passive documents to reusable agent skills and tool interfaces \cite{ref39} reinforce why third-party integrations cross a trust boundary.
+
+Producing another list of threats, safeguards, or general-purpose agent features would not advance the state of the art. Instead, this review contributes a workflow-level, traceable multivocal synthesis across payments, commerce, and travel that connects (1) specific transactional actions and protected assets, (2) accidental failure modes and stated attack assumptions, (3) enabled preventive safeguards and human-approval gates, and (4) detection, containment, and recovery outcomes---each classified by evidence type and disclosure completeness. To position this review against the closest prior surveys, Table~\ref{tab:2} evaluates existing work across six dimensions: covered systems, unit of comparison, source types, control granularity, service-status handling and outcome evidence.
+
+\begin{landscape}
+{\footnotesize
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1282}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1453}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1368}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1346}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1560}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1389}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 12\tabcolsep) * \real{0.1603}}@{}}
+\caption{Comparison of this review with the closest prior surveys, deployment indexes, and security analyses}\label{tab:2}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Study}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Covered systems}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Unit of comparison}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Source types}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Control granularity}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Service-status handling}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Outcome evidence}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{Pan et al. \cite{ref15}} & Production AI agents across industries & Practitioner / team deployment & Direct practitioner survey \& interviews & Evaluation \& deployment practices & Live production focus & Self-reported challenges \& practices \\
+\textbf{2025 AI Agent Index \cite{ref16,ref19}} & Publicly available general-purpose products & Commercial agent product & Public docs \& safety disclosures & Product-level technical \& safety features & Point-in-time public release & Source-linked disclosure gap analysis \\
+\textbf{Tang et al. \cite{ref17}} & LLM-driven industrial agents & Sector / technical architecture & Academic \& industry literature survey & Capability \& architecture maturity & Not tracked per workflow & Broad maturity synthesis \\
+\textbf{Zhu et al. \cite{ref18}} & Multi-agent orchestration frameworks & Framework / communication protocol & Academic \& practitioner survey & Coordination \& state-management patterns & Not tracked per workflow & Vendor claims vs. independent evidence overview \\
+\textbf{Balaskas \cite{ref1}} & Agentic AI in electronic commerce & E-commerce delegation theme & Scholarly systematic review & Delegated tasks \& consumer effects & Not tracked per workflow & Consumer-impact synthesis; limited controls \\
+\textbf{Aviv et al. \cite{ref35}} & Agent Payments Protocol (AP2 v0.2) & Payment protocol specification & Controlled security analysis (preprint) & Mandate signing \& pre-approval integrity & Protocol spec (non-operational) & Controlled test-environment analysis \\
+\textbf{Dantas et al. \cite{ref20}; Beyond Guardrails \cite{ref21}} & LLM agent safety \& runtime enforcement & Enforcement mechanism / technique & Scholarly systematic surveys & Verification, isolation \& action/policy rules & Conceptual / lab (non-operational) & Formal \& benchmark mechanism comparisons \\
+\textbf{This Review} & \textbf{Transactional agents in payments, commerce \& travel} & \textbf{Organization-specific workflow across dated observations} & \textbf{Multivocal (4 databases + arXiv + bounded grey lit)} & \textbf{C1--C5 controls linked to actions, threats \& recovery} & \textbf{Separates production, pilot \& discontinued states} & \textbf{5 evidence types, D/P/NR/NA grading \& sensitivity checks} \\
+\end{longtable}}
+\end{landscape}
+
+\subsection{Background failure and attack cases}
+
+Documented 2025--2026 incidents and controlled demonstrations outside named checkout flows expose the architectural failure modes that the control groups target: missing trust boundaries between untrusted content and privileged context (EchoLeak \cite{ref40,ref41}; Alibaba Cloud CLI \cite{ref49}; C1), over-privileged credentials and tools (Supabase MCP \cite{ref42}; PocketOS \cite{ref45,ref46}; C3), brittle egress filters (CometJacking \cite{ref43}; C1, C3), ungoverned persistent memory \cite{ref44} (C1, C4), missing destructive-action gates (PocketOS; C4) and layered containment failures in the OpenAI--Hugging Face evaluation escape \cite{ref9,ref10,ref11,ref47,ref48} (C2, C3, C5). These cases form the background evidence set, not the core dataset; offensive campaigns that use AI tools against conventional infrastructure, such as the DoorDash breach disclosed in December 2026 \cite{ref85}, are excluded because they do not involve a failure inside a transactional agent. Supplementary Section~S2 maps each to its software-engineering cause and control group (Table~S2) and summarizes METR\textquotesingle s forensic reconstruction of the OpenAI--Hugging Face incident (112,062 records; about \$400,000 in API credits for the analysis), which informs the investigation-cost fields of RQ4 \cite{ref9}.
+\section{Review method}
+
+This section defines the review protocol for the focused multivocal literature review (MLR), following the software-engineering MLR guidelines of Garousi et al. \cite{ref25}. To balance systematic reproducibility with practitioner coverage across payments, commerce, and travel, the protocol combines formal scholarly database searches with bounded grey-literature retrieval and snowballing (Sections 4.1--4.2), applies explicit workflow-level eligibility and dual-reviewer screening rules (Section 4.3), extracts structured evidence linking actions, threats, safeguards, and recovery outcomes (Section 4.4), and separates policy claims from verified operational evidence during synthesis (Sections 4.5--4.7). Supplementary Section~S3 shows how these eligibility boundaries applied to the leads from an exploratory pilot.
+
+\subsection{Evidence sets and search coverage}
+
+The review partitions retrieved material into two linked evidence sets: (1) \textbf{core operational workflows} in payments, commerce, and travel for the primary cross-workflow comparison, and (2) \textbf{background evidence} comprising earlier reviews, sandbox demonstrations, evaluation benchmarks, security incident analyses, and payment specifications. A single publication may contribute to both sets if it describes a qualifying industry workflow alongside benchmark or protocol analysis. Source category, peer-review status, and inclusion decisions are recorded separately.
+
+The search covers English-language sources published from 1 January 2022 to 10 December 2026, with a final update search before synthesis. Older standards or frameworks are not searched directly and are kept only as background context when cited by included workflows. For academic literature, we query four bibliographic databases (Scopus, Web of Science, ACM Digital Library and IEEE Xplore) and the arXiv preprint server.
+
+Primary queries combine three conceptual blocks---\textbf{agent terms}, \textbf{operational-\allowbreak deployment terms}, and \textbf{transaction-domain terms} (payments, commerce, and travel)---with a secondary query pairing agent and domain terms alone so workflows that omit deployment labels are not missed. Supplementary queries add safety, security, recovery, and adverse-event terms to capture failures, vulnerabilities, and discontinued services alongside launches; however, a workflow need not disclose safety or security details to qualify for inclusion. The full keyword lists and database-adapted Boolean strings are provided in the supplementary package.
+
+\subsection{Grey literature and search limits}\label{sec:search}
+
+Because production payment, commerce, and travel workflows are frequently documented outside peer-reviewed venues, the grey-literature search covers practitioner outlets with identifiable organizational or technical authority: engineering blogs, developer and API documentation, organizational reports, incident accounts, conference presentations with verifiable transcripts or slides, and official code repositories. Unverified commentary or anonymous posts lacking an identifiable system or technical artifact are excluded. Named workflows identified in Section 1 serve as initial starting points rather than a closed sample.
+
+Web queries adapt the scholarly term blocks to a fixed search engine, logging the engine, query string, search date, result rank, and total results screened. Screening stops at the \textbf{first 50 ranked results per query}; broken or paywalled links are logged as inaccessible at their original rank rather than backfilled from lower-ranked results. Because search ranking and personalization preclude exhaustive internet coverage, this fixed cutoff provides a transparent stopping rule. Both scholarly and grey-literature tracks are supplemented by \textbf{backward and forward snowballing}---tracing references and subsequent citing work---as well as targeted follow-up searches for conflicting accounts, version updates, and service closures. All search and snowballing steps are logged with access dates, verbatim passage locators, and permitted archival links to preserve traceability.
+
+\subsection{Eligibility and screening}\label{sec:screening}
+
+A core workflow case must satisfy four criteria: (1) involve an AI agent as defined in Section 2.1; (2) perform or prepare an identifiable payment, purchase, or travel-booking workflow; (3) name an organization and describe concrete agent actions or tool use; and (4) provide evidence of an operational pilot, production deployment, or discontinued operational service from an identifiable source. Merely accessing customer payment, personal, or traveler data is not enough to qualify; that access must occur within an eligible payment, commerce, or travel workflow. We also include workflows even when sources do not report positive results, security incidents, or recovery details, while keeping standalone announcements and sandbox demonstrations as background context rather than live deployments.
+
+Screening proceeds in two stages---titles, abstracts, or search snippets first, followed by full-source review---with scholarly and grey-literature counts reported separately before linking sources to workflows. Every full-source exclusion is logged with a standardized reason (\emph{no identifiable workflow}, \emph{non-operational context}, \emph{insufficient agent behavior}, or \emph{duplicate}), and inaccessible sources are logged separately. Multiple reports describing the same deployment remain linked through shared \textbf{workflow\_id} and \textbf{evidence\_family\_id} values so repeated coverage is never counted as independent confirmation. Two human coders (members of the author team) independently screen and extract a calibration sample, resolving disagreements by consensus to refine the coding guide; remaining records undergo dual-coder screening or single-coder screening with an independent verification audit, with inter-rater agreement reported alongside any protocol limitations.
+
+\textbf{Documented search re-run.} Because the original search logs were incomplete, all database and grey-literature searches were re-executed on 13 December 2026 with one combined Boolean string per database (agent AND domain AND deployment-or-safeguard terms; Supplementary Section~S5) and the 10 December 2026 cutoff, and these re-run counts populate Figure~\ref{fig:5}. Database searches returned 475 records (arXiv 191, IEEE Xplore 49, ACM Digital Library 2 on abstracts, Scopus 174, Web of Science Core Collection 59); after removing 73 duplicates, 402 records were screened on title and abstract and 4 proceeded to full text. Six fixed Google queries (first five result pages each, signed-in browser; personalization cannot be fully excluded) returned 277 results, of which 23 were duplicates, 16 concerned already-included workflows, 213 were excluded, and 25 proceeded to full text. A generative AI model (Claude Opus 5.5) pre-screened every record in a single pass: for each title and abstract or snippet it applied the four eligibility criteria, assigned one exclusion code from the coding guide or marked the record as a full-text candidate, and flagged any record it could not decide. An author checked every flagged record, every inclusion and every full-text decision and could override the AI (once, for a database record); decisions, codes, reasons and flags are logged per record in the repository. The AI pre-screen excluded 612 records (399 database, 1 of which was later sent to full text on human check, and 213 grey literature). To estimate its false-negative rate, an author re-screened a stratified random sample of 100 of them (65 database, 35 grey literature; fixed seed, script in the repository) blind to the AI\textquotesingle s reasons; the author agreed with 88 exclusions and flagged 12 (4 for full text, 8 unsure). Full-text checks of the 12 found none eligible as a source in its own right: 0 of the 100 sampled exclusions were eligible records (95\% CI 0--3.6\%). This estimates the share of eligible records among AI exclusions, not a conventional false-negative rate, whose denominator would be all truly eligible records. Separately, one secondary listicle named an eligible workflow that the search had not retrieved (Navan Edge), so 1 of the 100 exclusions led to a missed workflow (95\% CI 0.03--5.4\%). Navan Edge was added to the dataset as WF-22 and coded blind by both authors. Applied to all 612 exclusions, this suggests that a small number of eligible workflows may remain unretrieved, a limitation we note under Study limitations. Full-text review of the 29 candidates added 8 workflows and 5 observations of existing workflows. Applying the workflow definition of Section~4.4, one of those observations (Expedia on Muse) became its own workflow (WF-24) and one (the Operator purchase) became background evidence, and a re-check of the 16 results first logged as known workflows found one separate eligible workflow (Google AI Mode hotel booking, WF-23). Every decision, reason and source is logged in the replication repository. \textbf{Dates.} The 10 December 2026 cutoff applies to eligibility: a workflow had to be announced or operating by then. Sources describing an eligible workflow were checked until 17 December 2026, so evidence dated after the cutoff can describe a workflow that was live before it; ChatGPT Wallet (launched 13 November 2026) is graded on its help page as updated on 12 December 2026 \cite{ref61}, and every source records its publication and access dates. Supplementary Section~S5 states which searches actually ran and how each workflow entered the corpus: the re-run retrieved 8 of the 13 workflows from the original search, whose query-level logs are incomplete.
+
+\subsection{Dataset structure and evidence extraction}
+
+The dataset is structured as a relational evidence base connecting each transactional workflow to its permitted actions, failure or attack scenarios, enabled safeguards, human oversight, and supporting sources. The unit of comparison is the \textbf{distinct workflow}---defined by an organization and a specific payment, commerce, or travel process---tracked across dated or versioned \textbf{observations}. The hierarchy is organization $\rightarrow$ agent product $\rightarrow$ workflow $\rightarrow$ dated observation: a workflow is one transaction process that a named organization operates through one agent product, and each workflow is graded only at its single selected observation. Related reports about the same workflow are kept as non-selected observations of it; their claims are counted but do not change the grades in Figures~\ref{fig:6}--\ref{fig:8}. Each such link must share the organization, the agent product and the transaction process: Klarna\textquotesingle s 2024 launch (OBS-09A), OpenAI\textquotesingle s earlier in-chat checkout, which ChatGPT Wallet replaced as the same merchant-checkout process (OBS-10A), Alexa for Shopping, which offers Amazon\textquotesingle s Buy for Me on other stores (OBS-02B) \cite{ref79}, and the Santander and Danske Bank pilot payments on Mastercard Agent Pay (OBS-07B, OBS-07C) \cite{ref76,ref77}. Reports that share only the organization or the agent platform are not observations of a workflow. The reported unauthorized purchase by OpenAI\textquotesingle s Operator, a separate and discontinued browsing agent, is therefore background evidence, and Expedia\textquotesingle s hotel booking on Meta\textquotesingle s Muse, a different organization and process from Walmart\textquotesingle s retail checkout on the same agent, is its own workflow (WF-24) \cite{ref78}. Each workflow also records its layer: an end-user workflow (18), a checkout protocol that an end-user agent calls (PayPal WebMCP, Google UCP; 2), or payment-network infrastructure that agents of other organizations use (Mastercard Agent Pay, Visa Intelligent Commerce; 2). Operating status follows the most specific statement in the sources: \emph{production} where a source says the workflow is generally available to customers, \emph{pilot} where it is limited to named partners, a waitlist or a test market, and \emph{discontinued} where a source reports shutdown or withdrawal. Publication, deployment, and observation dates are recorded separately, with missing versions, operating states, or dates logged explicitly as \emph{unknown}. Multiple articles describing the same deployment do not create separate workflows; instead, they link to the same \textbf{workflow\_id}.
+
+Six linked tables (Workflows, Observations, Sources, Claims, Evidence\_links and Assessments) hold the dataset, joined by primary and foreign keys as shown in Figure~\ref{fig:4}; the data dictionary in the replication package lists every field. Evidence\_links carries an evidence\_family\_id that groups reports derived from the same announcement, dataset or interview, so repeated coverage is never counted as independent confirmation.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure4_schema.tex}}
+\caption{Relational dataset schema linking the six extraction tables via primary (PK) and foreign (FK) keys, mapped to the 12 extraction groups in Table~\ref{tab:4}.}
+\label{fig:4}
+\end{figure}
+
+Practitioner blogs, documentation and specifications often blur what a system can support with what is enabled and verified in production. Every claim is therefore tagged with one of \textbf{five evidence types}, illustrated here with a refund-approval safeguard:
+\begin{itemize}
+\item \textbf{Requirement} (what must be done): a payment specification states that refunds above a threshold need explicit authorization.
+\item \textbf{Capability} (what a platform supports): a framework can pause execution for human approval.
+\item \textbf{Configuration} (what is enabled): a named merchant's live workflow requires supervisor approval for refunds over \$100.
+\item \textbf{Execution report} (what occurred in a run): a log shows the agent paused a \$250 refund and routed it to an operator.
+\item \textbf{Outcome claim} (how well it worked): an evaluation reports the gate blocked 48 of 50 unauthorized refund attempts, with 2 false alarms, under stated conditions.
+\end{itemize}
+A capability description alone never establishes that a control is enabled or effective, so a feature, its configuration, an observed block and an evaluation of effectiveness are coded as separate claims.
+
+Table~\ref{tab:4} is the extraction checklist (what coders look for) and the six tables are where the answers are stored. Group 1 goes to Workflows and Observations, each factual statement from Groups 2--9 and 11--12 becomes one row in Claims with its evidence type, and Group 10 goes to Evidence\_links and Assessments. Before assigning a field-level disclosure code---\textbf{D} (concrete disclosure), \textbf{P} (partial disclosure), \textbf{NR} (not reported in the inspected sources, logged with the inspected sources and assessment date), or \textbf{NA} (not applicable, logged with justification)---coders record the verbatim supporting passage. These codes measure \textbf{disclosure completeness}, not system security. Once all included sources are coded into the six tables, the relational workbook is queried during synthesis (Section 5) to produce the cross-workflow comparison tables, disclosure heatmaps, and summary charts without duplicating source metadata or conflating separate observations.
+
+\textbf{Coding reliability.} Disclosure codes were assigned in three rounds. For the 13 workflows identified in the original search (78 cells: 13 workflows $\times$ 6 dimensions), the lead author coded all cells and a second author recoded them blind from the same linked passages; the coders agreed on 69 of 78 cells (Cohen\textquotesingle s $\kappa = 0.76$, 95\% CI 0.62--0.88; linearly weighted $\kappa = 0.83$). For the 8 workflows added by the documented search re-run (48 cells), the same two authors coded every cell independently and blind; they agreed on 37 of 48 cells ($\kappa = 0.55$; linearly weighted $\kappa = 0.67$). For Navan Edge, added after the exclusion audit (6 cells), both authors coded blind and agreed on all 6; for Google AI Mode hotel booking and Expedia on Muse (12 cells), they agreed on 11, and on all 18 of their profile fields. Pooled over all 144 cells, the two human coders agreed on 123 ($\kappa = 0.70$; linearly weighted $\kappa = 0.78$). Agreement was lower on the re-run workflows because most are documented by a single short press release, where the line between a concrete (D) and a partial (P) disclosure is harder to draw; 6 of the 11 second-round disagreements were D-versus-P judgements on access limits (C3) and human decisions (C4). All disagreements (9 cells in the first round, 11 in the second and 1 for the last two workflows, all between adjacent categories) were resolved by consensus discussion between the two human coders against the coding guide. The human-intervention and failure-response profiles behind Figures~\ref{fig:7} and~\ref{fig:8} (22 workflows $\times$ 9 fields) were coded the same way: both authors coded all 198 fields blind from the linked passages and agreed on 185 ($\kappa = 0.90$; 99 of 110 intervention fields, $\kappa = 0.72$; 86 of 88 failure-response fields, $\kappa = 0.89$), and the 13 disagreements were resolved by consensus. Approval timing (four yes/no fields per workflow: advance mandate, approval of final terms, checkout handback, renewed approval after a change) was coded blind by both authors for all 24 workflows; they agreed on 91 of 96 answers ($\kappa = 0.80$) and resolved the 5 disagreements by consensus. A generative AI model (Claude Opus 5.5, Anthropic) also coded the 66 cells added after the original search from the same passages; its codes were recorded for transparency but did not enter the final codes or the adjudication, and each cell\textquotesingle s coder identifier and audit status are recorded in the Assessments table.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1838}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4485}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3676}}@{}}
+\caption{Data-extraction fields recorded for each workflow, organized by thematic group}\label{tab:4}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Group}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Fields to record}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Illustrative example}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1. Identity and status & org\_id, workflow\_id, and observation\_id; domain; task; version; dates of source publication, deployment and observation; pilot, production or discontinued status. & ORG-01 / WF-01 / OBS-01: Retailer X, commerce checkout agent, v1.2, launched Nov 2026, production. \\
+2. Actions and system design & Transaction stages; agent roles and tools; account, payment, order or booking systems; preparation, authorization, execution and reversal; coordination and records of workflow progress. & \textbf{{[}Capability{]}} Agent searches catalog, builds cart via merchant API, and hands off to payment checkout; cannot issue refunds. \\
+3. Harm and limits & Action or omission; asset protected and party affected; possible harm; stated safety or security limit; accidental, attack-related, mixed or unknown cause; whether the scenario is supported by a source or proposed by the researchers. & \textbf{{[}Execution report{]}} Duplicate charge to customer card after API timeout (accidental; reviewer-proposed risk if not reported in source). \\
+4. Attack assumptions & Attacker or malicious user; input, tool, integration or memory they control; initial access and permissions; target and trust boundary; attack goal; agent as target or route of access; attempt, demonstration or operational incident. & \textbf{{[}Execution report{]}} Malicious seller embeds prompt injection in product listing (untrusted input) to swap recipient account at checkout (controlled test). \\
+5. Permissions and people & Agent and user identity; credential source and permitted access; who grants authority to whom; permitted accounts and actions; spending or refund limits; what the user sees when giving consent; overrides, withdrawal of authority and referral to a person. Human role and intervention stage; trigger for review; exact details shown and approved; reviewer authority; decisions after changes or delays; rejection and override path; response time and workload when reported. & \textbf{{[}Configuration{]}} Support operator approves refunds \textgreater\$100 before execution; sees order ID, amount, and reason; customer consent logged separately. \\
+6. Payment controls & Approval of recipient, amount and currency; how approval is tied to purchase or booking details; changed terms and expiry; exposure of credentials; duplicate prevention; request, execution and settlement status; who handles refunds and resolves transaction records. & \textbf{{[}Requirement{]}} Approval token cryptographically bound to merchant, item total, and currency; idempotency key prevents double charge on retry. \\
+7. Checks and limits on harm & Input sources and trust boundaries; conditions required before an action; checks on actions and their inputs; policy checks; checks after an action; isolation; limits on outgoing data and resource use. Guardrail product or library, model/version and configuration when reported; checks actually invoked; response to a failed or unavailable check; unguarded paths to the transaction service. & \textbf{{[}Configuration{]}} Deterministic payment-service check rejects amounts above \$500 even if prompt is bypassed; failed check halts execution rather than logging only. \\
+8. Failure and incident response & Agent or external-service failure; attack or misuse; detection; stopping execution and withdrawing access; duplicate prevention; commitments made before a transaction finishes; cancellation, refund or other compensation; person responsible; verified response result and remaining loss. & \textbf{{[}Execution report{]}} On partial flight-and-hotel booking failure, workflow halts further charges, flags reservation for support staff, and confirms refund with airline. \\
+9. Safety and security evidence & Test setting and version; assumed attack conditions; attacker access and allowed attempts; rule violations and harm; successful tasks and attacks, with totals used to calculate rates; comparison baseline; observation period; false alarms; recovery and human effort. & \textbf{{[}Outcome Claim{]}} Sandbox test of 200 checkout tasks with 50 indirect-injection attempts: 48 blocked, 2 bypassed, 3 legitimate orders falsely flagged. \\
+10. Evidence links and assessment & link\_id, source\_id, claim\_id, evidence\_family\_id, and assessment\_id; supporting passage; evidence status; independence; limitations, conflicts and missing disclosures. & CL-04 linked to SRC-02 (p. 4) and SRC-05 under shared EF-01; field \textquotesingle Payment controls\textquotesingle{} coded P (expiry handling NR). \\
+11. Scope and coordination & Authorized task and completion conditions; safe stopping or escalation when a task cannot be completed; shared services, memory and messages; authority of instructions from other agents; limits on delegated tasks. & \textbf{{[}Capability{]}} Agent stops and escalates to user when requested fare is sold out instead of booking a higher-priced alternative or querying external sites. \\
+12. Auditability and investigation & Agent-reported action versus externally confirmed payment, refund or booking outcome; who controls the execution records; suspected record alteration; missing records and investigation coverage; human verification and effort; API credits, cash expenditure and other resource costs recorded separately. & \textbf{{[}Execution report{]}} Agent's \textquotesingle refund completed\textquotesingle{} message verified against payment-processor settlement log; investigation used 6 staff-hours and \$200 in API credits. \\
+\end{longtable}}
+
+Supplementary Section~S4 gives the rules for possible versus documented scenarios and a worked extraction example for a hypothetical refund-approval workflow (Table~S4), which is isolated from all totals.
+
+\subsection{Assessing claims and outcomes}
+
+Appraisal is recorded per claim, not as a composite score, along six dimensions: connection to the live deployment, technical detail, clarity of evaluation methods, independence from the operator, relevance to the study period and corroboration. An operator\textquotesingle s engineering blog may reliably confirm that a safeguard exists while being weak evidence of its effect. Outcome claims record what was counted, over which tasks and period, against which baseline and with what human involvement. Intermediate steps are never coded as completion: an accepted payment request is not settlement, a prepared itinerary is not a reservation, and a submitted refund is not money returned. \textbf{Containment} (limiting further harm, such as revoking a token) is coded separately from \textbf{recovery} (reversing or compensating for harm), and support channels or audit logs are not treated as evidence of reconciliation. Missing details are NR, which means not reported in the inspected sources, never absent.
+
+\subsection{Combining evidence and checking conclusions}
+
+Synthesis (Section~5) compares workflows at their selected observations; every count states its unit and denominator, and workflow-level counts are the primary comparison. Attack or recovery rates would be compared only across evaluations with compatible tasks, attacker access, attempt budgets and denominators; sandbox rates are not read as real-world rates, and unlike metrics are not pooled into one score. Sensitivity checks test whether patterns hold when production deployments are separated from pilots and discontinued services, when workflows with independent sources are separated from first-party-only ones, when infrastructure layers are removed, and when organizations are counted once. They test stability within the collected evidence, not representativeness of the industry.
+
+\subsection{Dataset checks and supplementary release}
+
+A script checks primary and foreign keys, date fields and explicit NR or unknown entries, and recomputes every count quoted in this article from the dataset (the manuscript\textquotesingle s numbers are generated from it). Every claim traces to a linked source with a passage locator; reviewer-proposed risks and hypothetical examples are labelled separately. The replication package contains the six tables (CSV and Excel), a data dictionary, the coding guide, all screening logs, the coding-reliability records and the scripts that generate every table and figure. Pilot records and worked examples are excluded from all totals.
+
+\section{Findings and discussion}
+
+This section presents the results of the multivocal review across payments, commerce, and travel, structured around the four research questions (RQ1--RQ4) and derived from the six-table relational dataset (Figure~\ref{fig:4}). Following the boundaries established in Section 4, every summary below keeps operational workflows separate from sandbox demonstrations and product announcements, distinguishes disclosure completeness (\textbf{D/P/NR/NA}) from verified protection, and separates first-party accounts from independent evidence.
+
+\subsection{Dataset overview, actions and documented harms (RQ1)}
+
+Screening and extraction, including the documented re-run of 13 December 2026 (Section~4), yielded \nSrc{} core sources (\nGrey{} grey literature and one peer-reviewed industry paper on Ryt Bank\textquotesingle s banking agent, written by the bank\textquotesingle s own staff \cite{ref75}), grouped into \nEF{} evidence families. They cover \nWF{} workflows of \nOrg{} organizations (\nDomPay{} payments, \nDomCom{} commerce, \nDomTrv{} travel; at the selected observation \nStProd{} production, \nStPilot{} pilot and \nStDisc{} discontinued), \nObs{} dated observations and \nClaims{} claims, \nClaimsSel{} of them on the selected observations. Four background cases (Stripe\textquotesingle s sandbox refund demonstration \cite{ref4}, Moffatt v. Air Canada \cite{ref54}, the PocketOS deletion \cite{ref45,ref46} and the reported Operator purchase \cite{ref80}) are kept outside all core totals.
+
+\textbf{Answer to RQ1.} The sampled agents prepare carts and checkouts, initiate card, wallet and bank transfers, book, change and cancel travel, and handle refunds and disputes (Table~\ref{tab:7}). Documented harms are rare and come from outside the graded workflows: the reported \$31.43 grocery purchase by OpenAI\textquotesingle s Operator without the user\textquotesingle s consent \cite{ref80} (background) and Odessia\textquotesingle s closure after its acquisition, a service withdrawal rather than a transaction failure. No source reports a duplicate charge, a wrong recipient, a partial booking or a successful attack for any of the \nWF{} workflows. Most risks in this review are therefore ones the reviewers propose, which the dataset labels as such; the absence of reported incidents reflects what organizations publish, not what happens.
+
+\subsection{Authorization, prevention and failure response (RQ2--RQ3)}
+
+Table~\ref{tab:7} gives one row per workflow at its selected observation; the unit of comparison throughout this section is the workflow, not the claim. A workflow counts as disclosing a control group when its Figure~\ref{fig:6} cell is D or P. Claim counts are reported only as a secondary view, because one passage can describe several controls: each claim carries one primary control group and, in a separate field, every group its passage supports (control\_groups\_all). Ryt Bank\textquotesingle s CL-29, for example, is primarily a C1 claim (guardrails agent) but also supports a C2 cell (schema validator), and CL-28 is primarily C4 (Approve/Decline/Edit) but also supports C3 (transaction limits and 2FA).
+
+\begin{landscape}
+{\footnotesize
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1579}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1729}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1805}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1880}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1880}}
+  >{\raggedright\arraybackslash}p{(\linewidth - 10\tabcolsep) * \real{0.1128}}@{}}
+\caption{Cross-workflow comparison of permissions, safeguards, human decisions, and failure responses across eligible operational workflows. The last column lists the workflow\textquotesingle s non-NR disclosure codes from Figure~\ref{fig:6}.}\label{tab:7}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Workflow \& status (Obs ID)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Domain \& transactional action}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Permission \& authority limits}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Disclosed safeguards (evidence\_type)}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Human intervention \& failure response}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Claims \& Fig.~6 codes}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{PayPal WebMCP \cite{ref5}\\
+Pilot (OBS-03)}\strut
+\end{minipage} & Payments: Cart prep \& checkout handoff via Store Sync & Agent initiates checkout only; buyer authenticates and selects funding in PayPal & Checkout handoff boundary {[}capability{]}; sandbox speed benchmark {[}outcome\_claim{]} & Before: Buyer sign-in \& approval (C4). Recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-04, CL-05\\
+C4: D · G9: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Mastercard Agent Pay \cite{ref55,ref56}\\
+Production (OBS-07)}\strut
+\end{minipage} & Payments: Network-level tokenized agentic payments & Programmable consent policy \& step-up rules bound to MDES Agentic Token & Network-enforced token rejection for out-of-policy spends {[}capability{]} (C3) & After: Real-time issuer-app token revocation; standard chargeback rights (C5) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-09, CL-10\\
+C3: D · C5: D\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Visa Intelligent Commerce \cite{ref57,ref58}\\
+Pilot (OBS-08)}\strut
+\end{minipage} & Payments: Verified agent identity \& tokenized checkout & Verified Agent ID and issuer-signed consent records under Trusted Agent Protocol & Bot-vs.-agent merchant verification {[}capability{]} (C3) & Human review / recovery specifics: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-11\\
+C3: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Klarna AI Assistant \cite{ref59,ref60}\\
+Production (OBS-09B)}\strut
+\end{minipage} & Payments: Refunds, return tracking, payment plans \& disputes & Automated resolution for routine cases; complex disputes routed to human staff & Hybrid human-escalation rebalancing {[}execution\_report{]} (C4) & During/After: Reopened human support hiring for nuanced disputes \& premium tiers & \begin{minipage}[t]{\linewidth}\raggedright
+CL-13\\
+C4: D · C5: D · G9: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Walmart / Meta Muse \cite{ref3}\\
+Production (OBS-01)}\strut
+\end{minipage} & Commerce: Agentic retail shopping & Customer spending limits and purchase approval required & Spending limits \& approval gate {[}capability{]} (C4); enforcement mechanism NR & Before: Customer purchase approval. Recovery \& adversarial testing: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-01\\
+C4: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Amazon Buy for Me \cite{ref50,ref51}\\
+Production (OBS-02)}\strut
+\end{minipage} & Commerce: External brand-site purchasing via Shop Direct & Customer confirms order and payment details prior to checkout execution & Pre-checkout customer confirmation {[}capability{]} (C4) & Before: Order/payment confirmation. After: Merchant handles fulfillment/support (C5); automated reconciliation NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-02, CL-03\\
+C4: D · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{OpenAI ChatGPT Wallet \cite{ref61}\\
+Production (OBS-10B)}\strut
+\end{minipage} & Commerce: Merchant checkout population (\textquotesingle dots\textquotesingle) & Shopper reviews populated checkout and confirms via device/biometric check & Biometric/Face ID approval {[}capability{]} (C4); PAR duplicate-check guidance (C3) & Before: Explicit biometric/device approval. Recovery: Merchant-of-record handling & \begin{minipage}[t]{\linewidth}\raggedright
+CL-15\\
+C3: D · C4: D · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Google AI Mode / UCP \cite{ref62}\\
+Pilot (OBS-11)}\strut
+\end{minipage} & Commerce: Native UCP checkout via Google Pay \& Wallet & Explicit shopper confirmation; ID-verified items (alcohol, tobacco) excluded & Pre-filled Google Pay review screen \& category exclusions {[}capability{]} (C4) & Before: Explicit shopper confirmation. After: Seller remains merchant of record & \begin{minipage}[t]{\linewidth}\raggedright
+CL-16\\
+C3: P · C4: D · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Perplexity Instant Buy \cite{ref63}\\
+Production (OBS-12)}\strut
+\end{minipage} & Commerce: In-app PayPal checkout (US non-enterprise) & Limited to eligible US consumer accounts; saved shipping/payment via PayPal & Merchant-of-record boundary \& scope restriction {[}capability{]} (C4) & Before: Instant Buy click (re-auth NR). After: Retailer handles fulfillment \& returns & \begin{minipage}[t]{\linewidth}\raggedright
+CL-17\\
+C3: P · C4: P · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Odessia \cite{ref6,ref52}\\
+Discontinued (OBS-04)}\strut
+\end{minipage} & Travel: AI travel-booking service (pre-acquisition) & NR (service marked unavailable following Nov 2026 OpenAI acquisition) & Service-closure notice only {[}execution\_report{]} & Human intervention \& failure recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-06\\
+All NR\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Priceline Penny \cite{ref7}\\
+Production (OBS-05)}\strut
+\end{minipage} & Travel: Conversational travel comparison \& booking & NR (payment binding and cancellation boundaries undisclosed) & Conversational booking flow {[}capability{]} & Human intervention \& cancellation/recovery details: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-07\\
+All NR\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Mindtrip Book Anything \cite{ref8}\\
+Production (OBS-06)}\strut
+\end{minipage} & Travel: Navigating third-party sites \& completing bookings & Completes reservations only after customer approval & Pre-booking customer approval {[}capability{]} (C4) & Before: Customer approval (displayed itinerary \& partial-booking recovery NR) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-08\\
+C4: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Otto the Agent \cite{ref64}\\
+Production (OBS-13)}\strut
+\end{minipage} & Travel: Corporate flight/hotel booking via MCP connectors & Uploaded corporate travel policy; single-traveler flight limit; explicit confirmation & Policy enforcement \& single-traveler limit {[}configuration{]} (C2); refundable-only price watch {[}capability{]} (C5) & Before: Explicit confirmation. During/After: Tap-to-approve disruption rebooking (C5) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-18, CL-19\\
+C2: D · C4: P · C5: D\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Navan Edge \cite{ref81,ref82,ref83}\\
+Production (OBS-22)}\strut
+\end{minipage} & Travel: Books, changes and cancels hotels, flights and restaurants for unmanaged business travellers & Explicit confirmation before booking, changing or cancelling; travellers pay with personal cards & Explicit confirmation and in-thread human experts {[}configuration{]} (C4); approval-gated disruption rebooking {[}capability{]} (C5) & Before: Explicit traveller confirmation. After: Approval-gated rebooking; 24/7 human experts join the chat (C5) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-36, CL-37\\
+C4: P · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{BLIK agentic payment pilot \cite{ref66}\\
+Pilot (OBS-15)}\strut
+\end{minipage} & Payments: Agent buys a monitored product and pays with BLIK (PayU, Juo) & Prior user authorization; defined spending limits and conditions & Banking-app payment consent {[}capability{]} (C4); spending limits {[}capability{]} (C3) & Before: User consent in banking app (BLIK code). Recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-21\\
+C2: P · C3: P · C4: D\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Ryt AI (Ryt Bank) \cite{ref75}\\
+Production (OBS-21)}\strut
+\end{minipage} & Payments: Conversational P2P and merchant fund transfers & Backend gateway balance checks, transaction limits and AML screening; stateless sessions & Guardrail agent and schema validator {[}configuration{]} (C1/C2); Approve/Decline/Edit with 2FA above RM250 {[}configuration{]} (C4); test suite and hallucination rates {[}outcome\_claim{]} & Before: Approve/Decline/Edit; 2FA above RM250. Recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-28, CL-29, CL-30\\
+C1: D · C2: D · C3: D · C4: D · G9: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Constructor Agentic Checkout \cite{ref65}\\
+Production (OBS-14)}\strut
+\end{minipage} & Commerce: In-agent checkout in retailers\textquotesingle{} onsite shopping agents & Payment through Link or other Stripe methods; scope NR & Link wallet payment {[}capability{]} (C3) & Human confirmation \& recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-20\\
+C3: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Microsoft Copilot Checkout \cite{ref67,ref68,ref69}\\
+Production (OBS-16)}\strut
+\end{minipage} & Commerce: In-chat purchase via PayPal, Stripe and Shopify & Stripe Shared Payment Token; buyer credentials not exposed & Tokenized payment {[}capability{]} (C3); fraud signals, buyer protection, merchant of record {[}capability{]} (C5) & Before: NR. After: Merchant-of-record support; PayPal buyer protection (C5) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-22, CL-23\\
+C3: P · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Instinct personal agent \cite{ref73,ref74}\\
+Pilot (OBS-20)}\strut
+\end{minipage} & Commerce: Personal agent purchases and bookings via Link wallet for agents & Link wallet for agents; per-transaction approval (budget controls planned) & Wallet-mediated payment {[}capability{]} (C3); check-back for user input {[}capability{]} (C4) & Before: Per-transaction approval; check-back when input needed. Recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-27\\
+C3: P · C4: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Voyagier VIA \cite{ref70}\\
+Production (OBS-17)}\strut
+\end{minipage} & Travel: Agent books flights, stays and experiences & NR & Live-inventory booking with Stripe payments {[}capability{]} & Advisors for complex trips; confirmation \& recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-24\\
+All NR\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Booking Holdings Vayo \cite{ref71}\\
+Pilot (OBS-18)}\strut
+\end{minipage} & Travel: Agent books flights and hotels via brand websites & NR & Checkout handback where suppliers block agents {[}capability{]} (C4) & During: Handback to traveller to finish checkout. Recovery: NR & \begin{minipage}[t]{\linewidth}\raggedright
+CL-25\\
+C4: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{HTS Assist (Hopper) \cite{ref72}\\
+Production (OBS-19)}\strut
+\end{minipage} & Travel: Bookings, changes, cancellations and refunds for bank partners & Integrated with back-end travel systems; scope NR & Traveler-detail and airline-policy checks {[}capability{]} (C2); partner command centre (C4) & During: Partner command-centre oversight. Recovery: refunds are the service itself & \begin{minipage}[t]{\linewidth}\raggedright
+CL-26\\
+C2: P · C4: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Google AI Mode hotel booking \cite{ref87,ref88,ref89}\\
+Production (OBS-23)}\strut
+\end{minipage} & Travel: Books partner hotels inside Search AI Mode, paid with Google Pay (US) & Traveller reviews terms such as the cancellation policy and approves payment; partners receive only booking-relevant data & Customer approval of the booking {[}capability{]} (C4); booking partner as merchant of record {[}capability{]} (C5) & Before: Traveller approves payment. After: Hotel or booking partner handles service (delegated) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-38, CL-39\\
+C3: P · C4: P · C5: P\strut
+\end{minipage} \\
+\begin{minipage}[t]{\linewidth}\raggedright
+\textbf{Expedia hotels on Meta Muse \cite{ref78,ref90}\\
+Production (OBS-24)}\strut
+\end{minipage} & Travel: Books Expedia pay-now hotels through the Muse agent (US) & Payment completed inside Muse via Stripe Link; approval step NR & Merchant-of-record boundary {[}capability{]} (C5) & Before: NR. After: Expedia support handles changes and cancellations (delegated) & \begin{minipage}[t]{\linewidth}\raggedright
+CL-33\\
+C3: P · C5: P\strut
+\end{minipage} \\
+\end{longtable}}
+\end{landscape}
+
+\textbf{Answer to RQ2.} Among the sampled public disclosures, pre-execution customer approval was the most frequently reported authorization mechanism (\nHiBeforeCust{} of \nWF{} workflows; human decisions, C4, disclosed by \nWfDPFour{}); its operational dominance and effectiveness remain unverified. Splitting approval by timing shows what that approval covers: \nApFinal{} workflows report that the customer approves the final terms of the specific transaction, \nApAdvance{} rely on a mandate set in advance (spending limits or standing conditions), \nApHandback{} hand checkout back to the customer, and only \nApReapproval{} (Otto and Navan Edge) say that a change after approval triggers a new approval. The approving customer is shown the merchant, items and total in ChatGPT Wallet \cite{ref61} and the transaction summary in Ryt Bank \cite{ref75}, but most sources do not say what the approver sees. Access and token restrictions (C3) are disclosed by \nWfDPThree{} workflows, mostly in payment-network and wallet layers (Mastercard Agent Pay, Visa Intelligent Commerce, Stripe-issued tokens and the Link wallet), with partial travel disclosures in the two hotel workflows (booking data limited to the partner, payment through Google Pay or Link). Checks on the proposed action (C2) are disclosed by \nWfDPTwo{} workflows (Otto\textquotesingle s travel-policy enforcement, Ryt Bank\textquotesingle s schema validator, BLIK\textquotesingle s predefined purchase conditions and HTS Assist\textquotesingle s airline-policy checks), input and output checks (C1) by \nWfDPOne{} (Ryt Bank). As claims, C4 is primary in \nClPFour{} of \nClaims{} and supported by \nClAFour{}; C2 is primary in \nClPTwo{} and supported by \nClATwo{}; C1 in \nClPOne{}; \nClNone{} claims name no safeguard.
+
+\textbf{Answer to RQ3.} Failure response is mostly delegated or not reported (Figure~\ref{fig:8}A). Disputes and refunds are delegated to merchants of record, card networks or support staff in \nFrDisputeDeleg{} workflows and handled by the agent in \nFrDisputeAware{} (Klarna, HTS Assist); disruption rebooking is agent-aware in \nFrRebookAware{} (Otto and Navan Edge, both requiring the traveller\textquotesingle s approval); credential revocation is reported for \nFrRevokeAware{} (Mastercard\textquotesingle s issuer-app token revocation, which stops further charges but does not reverse one already made); and record reconciliation after a failed or uncertain transaction is reported for none of the \nWF{}. No source reports that a remedy was attempted in a specific case or that a customer\textquotesingle s position was verifiably restored.
+
+\textbf{Differences between domains.} Table~\ref{tab:domains} counts the workflows disclosing each control group by domain. Payments is the only domain with disclosed input and output checks (Ryt Bank) and evaluation evidence (PayPal\textquotesingle s sandbox benchmark, Klarna\textquotesingle s volume figures, Ryt Bank\textquotesingle s test suite), and its token disclosures sit in network and bank infrastructure. Commerce workflows disclose customer approval and merchant-of-record recovery but no checks on proposed actions: the agent fills a checkout that the merchant or wallet then executes. Travel workflows disclose approval and, uniquely, agent-aware rebooking and policy checks; their access and token disclosures are partial and limited to the two hotel workflows (booking data passed only to the partner, payment through a wallet), although travel agents often act on third-party supplier sites. These differences are small in absolute numbers and describe disclosure, not deployed practice; they suggest where each domain\textquotesingle s documentation is thinnest rather than which domain is safer.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Workflows disclosing each control group (Figure~\ref{fig:6} cell D or P), by domain.}\label{tab:domains}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+\textbf{Domain} & \textbf{Workflows} & \textbf{C1} & \textbf{C2} & \textbf{C3} & \textbf{C4} & \textbf{C5} & \textbf{G9} \\
+\midrule
+Payments & \nDomPay & \nWfDPOnePay & \nWfDPTwoPay & \nWfDPThreePay & \nWfDPFourPay & \nWfDPFivePay & \nWfDPNinePay \\
+Commerce & \nDomCom & \nWfDPOneCom & \nWfDPTwoCom & \nWfDPThreeCom & \nWfDPFourCom & \nWfDPFiveCom & \nWfDPNineCom \\
+Travel & \nDomTrv & \nWfDPOneTrv & \nWfDPTwoTrv & \nWfDPThreeTrv & \nWfDPFourTrv & \nWfDPFiveTrv & \nWfDPNineTrv \\
+\midrule
+All & \nWF & \nWfDPOne & \nWfDPTwo & \nWfDPThree & \nWfDPFour & \nWfDPFive & \nWfDPNine \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Strength of evidence and sensitivity checks (RQ4)}
+
+\textbf{Answer to RQ4.} Of the \nClaims{} core claims, \nEvCap{} are capability descriptions, \nEvConf{} describe a configuration (Otto, Ryt Bank, Navan Edge), \nEvExec{} are execution reports (Odessia\textquotesingle s closure, Klarna\textquotesingle s return to human escalation, the Santander and Danske Bank pilot payments) and \nEvOut{} are outcome claims (PayPal\textquotesingle s sandbox speed benchmark, Klarna\textquotesingle s first-month volume, Ryt Bank\textquotesingle s hallucination rates). Ryt Bank alone reports an evaluation suite (2,000 test cases, production hallucinations below 1.5\%) and mentions adversarial probes without a rate; no source reports a workflow-specific adversarial test rate, attacker assumptions or investigation effort. Of the \nCells{} heatmap cells, \nCellD{} are D, \nCellP{} P and \nCellNR{} NR.
+
+Independence is recorded at three levels. \textbf{Author independence:} \nIndAny{} of \nWF{} workflows have at least one source published independently of the operator (news, independent analysis); the other \nFirstOnly{} rest on first-party sources only, including Ryt Bank, whose peer-reviewed paper is written by bank staff (peer\_reviewed and independent\_of\_operator are separate fields). \textbf{Independent corroboration of a graded claim:} for \nIndSel{} workflows (Klarna, Vayo, Instinct, Navan Edge, Google AI Mode hotel booking and Expedia on Muse) an independent source supports a claim on the selected observation; for the others the independent source concerns a related observation, such as a bank pilot on Mastercard Agent Pay. \textbf{Independent verification of outcomes:} no source, independent or not, confirms a specific transaction outcome against merchant, processor or carrier records (\nVerified{} of \nWF{}).
+
+Sensitivity checks (Section~4.6) do not change the pattern:
+\begin{itemize}
+\item \textbf{Workflow layer.} Without the two payment-network entries, \nSubNoInfraApprove{} of \nSubNoInfra{} workflows report pre-execution approval and C4 is disclosed by \nSubNoInfraDPFour{}, while C1 (\nSubNoInfraDPOne{}), C2 (\nSubNoInfraDPTwo{}) and G9 (\nSubNoInfraDPNine{}) remain rare; for the \nSubEndUser{} end-user workflows alone the figures are \nSubEndUserApprove{}, \nSubEndUserDPFour{}, \nSubEndUserDPOne{}, \nSubEndUserDPTwo{} and \nSubEndUserDPNine{}.
+\item \textbf{Operating status.} For the \nSubProd{} production workflows, \nSubProdApprove{} report pre-execution approval and C4 is disclosed by \nSubProdDPFour{}; consent and handoff protocols (PayPal, Visa, Google UCP, BLIK, Vayo, Instinct) remain concentrated in pilots.
+\item \textbf{Source independence.} For the \nSubInd{} workflows with an independent source, C4 is disclosed by \nSubIndDPFour{}, C1 and C2 by none; operational friction, such as Klarna\textquotesingle s return to human escalation \cite{ref60}, is documented mainly by independent observers.
+\item \textbf{Organization concentration.} The \nWF{} workflows belong to \nOrg{} organizations, so no company dominates the totals.
+\end{itemize}
+
+The reporting checklist (Table~\ref{tab:8}; full rationale and a machine-readable version in the replication package) turns these gaps into minimum disclosure conditions: enabled configuration, assumed attacker access, test denominators and independent outcome confirmation. Complete reporting improves comparability; it does not establish that a safeguard works.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0769}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1859}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1496}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.5876}}@{}}
+\caption{Transactional AI Agent Safety and Security Reporting Checklist (RC-01 to RC-10)}\label{tab:8}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{ID}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Reporting dimension}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Controls / NIST RMF}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Minimum disclosure requirement (tag by evidence\_type; mark omissions NR/NA)}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\textbf{RC-01} & Workflow Identity \& Scope & --- / Map & Named organization, transaction domain (payments/commerce/travel), specific permitted actions (prepare, authorize, execute, modify, reverse), and operating status (pilot, production, discontinued) with observation date. \\
+\textbf{RC-02} & Authority \& Permission Boundaries & C2, C3 / Govern / Manage & Who grants authority, credential/token scope (e.g., spending caps, merchant/category exclusions, expiry), and whether limits are enforced deterministically outside the model prompt. \\
+\textbf{RC-03} & Human Confirmation \& Approval Details & C4 / Govern / Manage & Intervention stage (before, during, after execution), reviewer role (customer vs. support operator), exact transaction details displayed (amount, recipient, item/itinerary, fees), and whether post-approval changes force re-approval. \\
+\textbf{RC-04} & Untrusted Inputs \& Runtime Guardrails & C1, C2 / Map / Manage & Untrusted inputs crossing trust boundaries (product pages, invoices, support tickets, API error responses), guardrail component/version actually enabled, and fail-closed vs. log-only behavior on check failure. \\
+\textbf{RC-05} & Access Isolation \& Egress Limits & C3 / Manage & Least-privilege credential scoping, environment separation (staging vs. production), outbound network/egress restrictions, and safe-stopping rules when a task cannot be completed. \\
+\textbf{RC-06} & Payment Binding \& Duplicate Prevention & C2, C3 / Manage & Binding between user approval and final settlement (amount, currency, recipient/merchant), idempotency keys or retry deduplication, and explicit separation of request, authorization, execution, and settlement states. \\
+\textbf{RC-07} & Containment, Recovery \& Reconciliation & C5 / Manage & Procedures for partial bookings, timeouts, or unauthorized actions: halting execution, revoking tokens/access, independent record reconciliation, cancellation/refund authority, and remaining customer loss. \\
+\textbf{RC-08} & Threat Model \& Attack Assumptions & C1--C5 / Map / Measure & Explicit attacker role, controlled inputs/tools/memory, initial access, targeted trust boundary, and separation of documented operational incidents from controlled demonstrations or hypothetical risks. \\
+\textbf{RC-09} & Evaluation Denominators \& Side Effects & C1--C5 / Measure & Test setting (sandbox vs. production), observation period, comparison baseline, total tasks and attack attempts (denominators), task success vs. attack success rates, false alarms, and human review workload. \\
+\textbf{RC-10} & Auditability \& Independent Verification & C5 / Measure / Govern & Independent external records confirming agent-reported outcomes (payment processor, merchant, or carrier logs), tamper protection for execution traces, and separate reporting of staff hours, cash loss, and API/compute costs. \\
+\end{longtable}}
+
+\textbf{Illustrative application.} Applying Table~\ref{tab:8} to the \nWF{} workflows shows how the checklist separates disclosure maturity; because it was derived from the same evidence, this demonstrates its use rather than validating it. The counts map each item to the nearest Figure~\ref{fig:6} column, so they are illustrative coverage, not item-level compliance. Workflow identity (RC-01) is recorded for all \nWF{}; human-confirmation details (RC-03) are disclosed by \nWfDPFour{} (\nWfDFour{} concretely); access and token scoping (RC-02/RC-05) by \nWfDPThree{}; containment and recovery (RC-07) by \nWfDPFive{}, mostly delegated to merchants of record. Payment binding and duplicate prevention (RC-06) are closest to the proposed-action column (\nWfDPTwo{}), although none of those disclosures establishes binding from approval to settlement. Runtime input and output checks (RC-04: \nWfDPOne{}) and evaluation denominators (RC-08/RC-09: \nWfDPNine{}, none concrete) are almost never reported. Independent outcome verification (RC-10) is met by \nVerified{} workflows: an independent source corroborates a graded claim for \nIndSel{}, but none confirms the outcome of a specific transaction. A held-out test of the checklist on workflows outside this dataset, or an expert assessment, is needed before it can be recommended as a standard.
+
+To situate these workflow-level dimensions within an established risk-management structure, Table~\ref{tab:9} maps our review dimensions to the four functions of the NIST AI Risk Management Framework (AI RMF 1.0)---Govern, Map, Measure, and Manage \cite{ref26}. Governance spans the other three functions as part of continuous risk management \cite{ref26}.
+
+{\small
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1103}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4044}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4853}}@{}}
+\caption{Relationship between the review dimensions and the NIST AI RMF 1.0 functions \cite{ref26}}\label{tab:9}\\
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{NIST function}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Related review dimensions}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Illustrative transaction question}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Govern & Responsibilities, policies, reviewer authority and human oversight. & Who sets refund limits, authorizes exceptions and takes responsibility for failures? \\
+Map & Transaction purpose, affected people, protected resources, dependencies and possible harms or attacks. & What money or personal information can the agent access, and where could errors or manipulation cause harm? \\
+Measure & Test conditions, observations, confirmed outcomes, adverse effects and human effort. & What tests or observations show whether payment limits hold and unauthorized changes are blocked? \\
+Manage & Risk prioritization, safeguards, escalation, containment and recovery. & Which risks trigger spending restrictions, human review, suspension of access, reconciliation or refunds? \\
+\end{longtable}}
+
+The functions can overlap. For refund approval, Govern concerns who sets the policy and who is accountable; Map concerns the potential loss; Measure concerns tests of the approval rule; and Manage concerns applying the rule and handling exceptions. This mapping supports interpretation of the reviewed practices. It does not establish that an organization has adopted NIST or assess every framework outcome. Missing public information remains unreported.
+
+The control groups C1--C5 reuse ideas that existing frameworks already name; what they add is a transaction-level arrangement. Table~\ref{tab:frameworks} compares them with the three framework families closest to this review. C1--C5 are kept separate because each sits at a different point of the transaction (Figure~\ref{fig:1}): C1 acts on what the agent reads and writes, C2 on the proposed action before authorization, C3 on the credentials the action uses, C4 on the human decision, and C5 on what happens after a failed or uncertain outcome. Each claim carries one primary control group and lists every group its passage supports (Section~5.2), and comparisons use workflow-level counts. The reporting checklist (RC-01--RC-10) is an evidence-derived reporting proposal, not a validated standard.
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{What existing frameworks cover and what the transaction-level control groups add.}\label{tab:frameworks}
+\begin{tabular}{@{}p{0.15\linewidth}p{0.175\linewidth}p{0.175\linewidth}p{0.175\linewidth}p{0.175\linewidth}@{}}
+\toprule
+ & \textbf{OWASP agentic threats \cite{ref22}} & \textbf{NIST AI RMF \cite{ref26}} & \textbf{Runtime enforcement \cite{ref21,ref36}} & \textbf{This review (C1--C5)} \\
+\midrule
+Unit & Threat category & Organization's AI risk process & Rule or mechanism on agent actions & Dated transactional workflow \\
+Transaction stages & Not organized by stage & AI system life cycle, not the transaction & Checks before an action runs & Request to verification, each group tied to a stage \\
+Human decisions & One mitigation among many & Oversight under Govern and Manage & Approval as one possible rule & Coded by stage (before, during, after) and role \\
+Failure and recovery & Limited & Organization-level response & Partial-completion effects & Containment and recovery, agent-aware or delegated \\
+Deployment evidence & Not assessed & Not assessed & Lab or benchmark & Five evidence types and D/P/NR/NA grades \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Visual analysis and software-engineering synthesis}
+
+Figures~\ref{fig:5}--\ref{fig:8} summarize the selection flow, the disclosure heatmap, human-intervention stages and failure responses. Each counts distinct workflows at their selected observations; NR means not reported, not absent, and background cases, the METR data (Supplementary Figure~S1) and the worked example (Supplementary Table~S4) are excluded.
+
+\textbf{Source selection.} Figure~\ref{fig:5} traces database and grey-literature records through duplicate removal, screening and full-text assessment, with exclusions logged by reason (Section~4.3); sources, evidence families and workflows are counted separately because several publications can describe one deployment.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure5_selection_flow.tex}}
+\caption{Multivocal source-selection flow diagram and relational evidence mapping (eligibility cutoff: 10 December 2026; documented re-run 13 December 2026; unit: retrieved records mapped to \nSrc{} core sources, \nEF{} evidence families and \nWF{} workflows). Database searches returned 475 records (73 duplicates; 402 screened; 4 to full text); Google searches returned 277 results (23 duplicates; 16 already-included workflows; 25 to full text); full-text review of 29 records added 8 workflows and 5 observations of existing workflows; 1 further workflow (Navan Edge) was identified through the exclusion audit. Background cases (n = \nBG{}), METR forensic data (Supplementary Figure~S1), hypothetical example (Supplementary Table~S4), and exploratory pilot records are quarantined and excluded from core totals.}
+\label{fig:5}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure6_disclosure_heatmap.tex}}
+\caption{Safeguard and evidence disclosure across the \nWF{} core workflows at their selected observations, by control group (C1--C5) and evaluation evidence (G9). NR means no public disclosure, not the absence of a control.}
+\label{fig:6}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.85\textwidth}{!}{\input{figures/figure7_human_intervention.tex}}
+\caption{Human intervention stages and roles across the \nWF{} core workflows (Workflow\_profiles table). A workflow can appear in several rows; \nHiNone{} workflows disclose no human intervention. Not reported does not mean absent.}
+\label{fig:7}
+\end{figure}
+
+
+\begin{figure}[htbp]
+\centering
+\resizebox{\textwidth}{!}{\input{figures/figure8_failure_evidence.tex}}
+\caption{(A) Failure-response mechanisms across the \nWF{} core workflows: agent-aware, delegated, or not reported. (B) Evidence types of the \nClaims{} core claims. No source for the \nWF{} selected observations reports a workflow-specific adversarial test rate.}
+\label{fig:8}
+\end{figure}
+
+\textbf{What a software engineer can take from this.} Three points go beyond existing least-privilege and recovery guidance. First, the authorization boundary that organizations disclose is a human approval placed before execution, but few disclosures say what the approval is bound to, so a design should bind the approval to the amount, payee and items and require it again when they change (RC-03, RC-06). Second, the controls that are disclosed with parameters sit outside the agent, in payment networks, wallets and bank gateways (token scopes, spending caps, 2FA thresholds); checks inside the agent (C1, C2) are almost never documented, which argues for enforcing limits in the transaction service rather than in prompts. Third, recovery is inherited from card and merchant processes that were not designed for agent errors: no workflow reports reconciling records after an uncertain outcome, so an agent that reports ``done'' needs an independent check against the processor, merchant or carrier record (RC-10).
+
+\section{Study limitations}
+
+\textbf{Definitions and measurement.} Safety, security, and reliability overlap, but they mean different things. An attempted attack may fail. A policy violation may cause no observed harm. A task may succeed while also causing a harmful side effect. Interpreting these outcomes requires information about attacker access, whether a weakness can be exploited, whether actions occur, and whether harm follows. Risks described in sources remain strictly separated from those suggested by the reviewers, and field-level disclosure codes (D, P, NR, NA) measure public reporting completeness rather than verified security effectiveness.
+
+\textbf{Selection and reporting bias.} Public sources favor organizations willing to describe successful systems. The search is not exhaustive: an audit of 100 AI-excluded records surfaced one eligible workflow (Navan Edge) that no query had retrieved (Section~\ref{sec:screening}), and 5 of the 13 workflows from the original search were not retrieved by the re-run (Supplementary Section~S5). The \nWF{} workflows are a documented sample, not a census, and \nGrey{} of the \nSrc{} core sources are grey literature. Counts describe the documented cases, not industry adoption.
+
+\textbf{Repeated reports and cause-and-effect claims.} Corporate posts, talks and news reports often repeat one original account; grouping the \nSrc{} sources into \nEF{} evidence families keeps repeated coverage from counting as confirmation. Because \nEvCap{} of the \nClaims{} claims are capability descriptions, evidence that a system is deployed does not establish that it improves safety, security or reliability.
+
+
+\textbf{Changes over time and limits on generalization.} Agent systems change quickly, and an integration, product pivot, or acquisition can alter a workflow---as illustrated in the dataset by Odessia\textquotesingle s post-acquisition closure (OBS-04) and OpenAI\textquotesingle s shift from in-chat Instant Checkout to ChatGPT Wallet (OBS-10A to OBS-10B). Dated observations and updated searches clarify when evidence applies, but any review remains a point-in-time snapshot. Payments, commerce, and travel provide a focused cross-domain comparison, but they do not cover all financial services, industries, languages, or regulated deployment conditions.
+
+\textbf{Researcher interpretation.} Identifying workflows, defining action boundaries, and judging source quality require human judgment. A versioned coding guide, passage locators, and per-cell coder identifiers and audit-status fields allow readers to inspect these decisions directly in the supplementary dataset. The human verification workflow and the role of AI assistance in drafting and record consistency are documented in the Declarations section.
+
+\section{Conclusion}
+
+This multivocal review examined what public sources disclose about how transactional AI agents in payments, commerce and travel authorize transactions and respond to failures, across \nWF{} workflows of \nOrg{} organizations (\nSrc{} sources in \nEF{} evidence families).
+
+Among the sampled public disclosures, pre-execution customer approval was the most frequently reported authorization mechanism (\nHiBeforeCust{} of \nWF{} workflows); its operational dominance and effectiveness remain unverified. Access and token restrictions are disclosed mostly at the payment-network and wallet layer (\nWfDPThree{} workflows), checks on proposed actions by \nWfDPTwo{} and input and output checks by \nWfDPOne{}. Failure response is mostly delegated to merchants of record and card networks; agent-aware remedies are reported for rebooking in two travel workflows and token revocation in one payment network, record reconciliation for none, and verified restoration nowhere.
+
+The evidence behind these disclosures is thin: \nEvCap{} of \nClaims{} claims describe capabilities, \nIndSel{} workflows have an independently corroborated graded claim, none has an independently verified transaction outcome, and no source reports a workflow-specific adversarial test rate. Public evidence therefore cannot establish how reliably these safeguards prevent losses or attacks. The released dataset and the reporting checklist (RC-01--RC-10) name the minimum details needed to judge them: what an approval is bound to, which limits are enforced outside the agent, how uncertain outcomes are reconciled, and how safeguards were tested.
+
+\section*{Declarations}
+
+\textbf{Data availability.} The complete relational dataset (v2.4, seven tables in CSV and Excel formats), data dictionary, versioned coding guide, database-adapted search strings, search re-run logs and title/abstract and full-text screening decisions, second-coder agreement and adjudication records, a derived Workflow\_profiles table recording human-intervention stages and failure-response mechanisms per workflow (backing Figures 7 and 8A), Transactional Reporting Checklist (RC-01--RC-10), and Python analysis scripts reproducing all tables and figures are archived in the public replication repository at https://github.com/soovadeep/transactional-agents. Historical exploratory pilot records (November 2026) and hypothetical worked examples (EX-WF-01) are separately labelled and excluded from all core review totals. Full third-party source text is omitted where licensing restricts redistribution, with citations, verbatim passage locators, and access dates preserving traceability.
+
+\textbf{Declaration of Generative AI and AI-assisted technologies in the writing process.} The authors used Codex Astra (OpenAI), Gemini Neon (Google) and Claude Opus 5.5 (Anthropic) for language editing, scripting and, as described in Section 4, a non-authoritative third coding check and first drafts of the workflow-profile codes for the nine workflows added after the original search (WF-14 to WF-22), which were replaced by the authors\textquotesingle{} blind double coding \cite{ref53}. All inclusions and final codes were decided by the authors, who reviewed all content and take full responsibility for the publication.
+
+\textbf{CRediT authorship contribution statement, funding, and competing interests.} All authors contributed equally to this work. All authors: Conceptualization, Methodology, Investigation, Data curation, Formal analysis, Validation, Visualization, Writing -- original draft, and Writing -- review \& editing. Funding: This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors. Competing interests: The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper. Naming industry organizations or systems does not imply authorship, affiliation, or endorsement.
+
+\begin{thebibliography}{99}
+\bibitem{ref1} S. Balaskas. From Recommendations to Delegation: A Systematic Review Mapping Agentic AI in E-Commerce and Its Consumer Effects. Information 17(3) (2026), article 222. \url{https://doi.org/10.3390/info17030222}
+
+\bibitem{ref2} Who Picked This Gift? My A.I. Holiday Shopper. The New York Times, 26 November 2026. \url{https://www.nytimes.com/2026/11/26/business/holiday-shopping-ai-agents.html}
+
+\bibitem{ref3} Walmart. Walmart's Black Friday Deals Continue. Meta's Muse Can Now Shop Them, Too. Corporate news, 24 November 2026. \url{https://corporate.walmart.com/news/2026/11/black-friday-deals-with-meta-muse}
+
+\bibitem{ref4} Stripe. Developer keynote. Stripe Sessions 2026, transcript, sandbox refund-agent and approval demonstration. Accessed 6 December 2026. \url{https://stripe.com/sessions/2026/developer-keynote}
+
+\bibitem{ref5} PayPal Tech Blog Team. WebMCP is here: PayPal is helping every merchant become agent-ready. PayPal Developer Community Blog, 16 September 2026. \url{https://developer.paypal.com/community/blog/WebMCP_PayPal_Agent_Ready/}
+
+\bibitem{ref6} F. Davidson. OpenAI Acquires Odessia. Founder announcement, LinkedIn, 10 November 2026. \url{https://www.linkedin.com/pulse/openai-acquires-odessia-francis-davidson-yolcc}
+
+\bibitem{ref7} Priceline. Priceline's Penny Goes Fully Agentic. Company announcement, 3 June 2026. Accessed 6 December 2026. \url{https://press.priceline.com/pricelines-penny-goes-fully-agentic/}
+
+\bibitem{ref8} Mindtrip. Book Anything and Loyalty Intelligence. Product description, undated; accessed 6 December 2026. \url{https://mindtrip.ai/bookanything}
+
+\bibitem{ref9} METR. Brief independent investigation of agents' behavior, reasoning and collaboration in the OpenAI / Hugging Face hacking incident. Research report, 26 August 2026. Accessed 7 December 2026. \url{https://metr.org/blog/2026-08-26-openai-hugging-face-incident-investigation/}
+
+\bibitem{ref10} OpenAI. The Hugging Face incident and the road ahead. Technical incident account, 26 August 2026. Accessed 7 December 2026. \url{https://openai.com/index/hugging-face-incident-and-the-road-ahead/}
+
+\bibitem{ref11} Hugging Face. Security incident disclosure --- July 2026. Company security report, 16 July 2026. Accessed 7 December 2026. \url{https://huggingface.co/blog/security-incident-july-2026}
+
+\bibitem{ref12} Wells Fargo. Online Access Agreement (Version effective 24 November 2026; Section 15: Artificial Intelligence Agents). Accessed 9 December 2026. \url{https://www.wellsfargo.com/mobile-online-banking/online-access-agreement/}
+
+\bibitem{ref13} P. Crosman. Banks are blocking external AI agents. Is this sustainable? American Banker, 27 October 2026. Accessed 14 December 2026. \url{https://www.americanbanker.com/news/banks-are-blocking-external-ai-agents-is-this-sustainable}
+
+\bibitem{ref14} United Airlines. Contract of Carriage (revised 11 November 2026; provisions restricting unauthorized third-party AI agents). Accessed 9 December 2026. \url{https://www.united.com/en/us/fly/contract-of-carriage.html}
+
+\bibitem{ref15} M. Pan, N. Arabzadeh, R. Cogo, et al. Measuring Agents in Production. Proceedings of the 43rd International Conference on Machine Learning, PMLR 306 (2026), 95649--95695. \url{https://proceedings.mlr.press/v306/pan26a.html}
+
+\bibitem{ref16} L. Staufer, K. Feng, K. Wei, L. Bailey, Y. Duan, M. Yang, A. P. Ozisik, S. Casper, N. Kolt. The 2025 AI Agent Index: Documenting Technical and Safety Features of Deployed Agentic AI Systems. Proceedings of the 2026 ACM Conference on Fairness, Accountability, and Transparency (2026). \url{https://doi.org/10.1145/3805689.3806728}
+
+\bibitem{ref17} Y. Tang, K. Chen, L. Yue, et al. Empowering Real-World: A Survey on the Technology, Practice, and Evaluation of LLM-driven Industry Agents. arXiv preprint 2510.17491 (2025). \url{https://doi.org/10.48550/arXiv.2510.17491}
+
+\bibitem{ref18} Y. Zhu, L. Liu, J. Yu, D. Zhang. LLM-Based Multi-Agent Orchestration: A Survey of Frameworks, Communication Protocols, and Emerging Patterns. Future Internet 18(6) (2026), article 326. \url{https://doi.org/10.3390/fi18060326}
+
+\bibitem{ref19} AI Agent Index. The 2025 AI Agent Index: further details and methodology. Project website, accessed 28 November 2026. \url{https://aiagentindex.mit.edu/2025/further-details/}
+
+\bibitem{ref20} P. Dantas, L. Cordeiro, E. Nowroozi, N. Tihanyi. Toward Safe LLM Agents: A Survey of Specification, Verification, and Enforcement. arXiv:2608.14590v3 (2026). Preprint. \url{https://arxiv.org/abs/2608.14590v3}
+
+\bibitem{ref21} J. M.-T. Wu, L. Kong, M. Pirouz, M.-E. Wu. Beyond Guardrails: Runtime Enforcement for Secure AI Agents---A Systematic Review of Action Control, Isolation, and Policy Enforcement. Journal of Reliable and Secure Computing 2(4) (2026), 236--262. \url{https://doi.org/10.62762/JRSC.2026.526903}
+
+\bibitem{ref22} OWASP Gen AI Security Project, Agentic Security Initiative. OWASP Top 10 for Agentic Applications 2026. Version 2026, December 2025. Accessed 6 December 2026. \url{https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/}
+
+\bibitem{ref23} Z. Zhang, S. Cui, Y. Lu, J. Zhou, J. Yang, H. Wang, M. Huang. Agent-SafetyBench: Evaluating the Safety of LLM Agents. arXiv:2412.14470v2 (2025). \url{https://arxiv.org/abs/2412.14470v2}
+
+\bibitem{ref24} E. Debenedetti, J. Zhang, M. Balunovic, L. Beurer-Kellner, M. Fischer, F. Tramèr. AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents. Advances in Neural Information Processing Systems 37, Datasets and Benchmarks Track (2024). \url{https://papers.nips.cc/paper_files/paper/2024/hash/97091a5177d8dc64b1da8bf3e1f6fb54-Abstract-Datasets_and_Benchmarks_Track.html}
+
+\bibitem{ref25} V. Garousi, M. Felderer, M. V. Mäntylä. Guidelines for including grey literature and conducting multivocal literature reviews in software engineering. Information and Software Technology 106 (2019), 101--121. \url{https://doi.org/10.1016/j.infsof.2018.09.006}
+
+\bibitem{ref26} National Institute of Standards and Technology. Artificial Intelligence Risk Management Framework (AI RMF 1.0). NIST AI 100-1 (2023). \url{https://doi.org/10.6028/NIST.AI.100-1}
+
+\bibitem{ref27} Google/AP2 contributors. Agentic Payment Protocol (v0.2). Specification, undated; accessed 6 December 2026. \url{https://ap2-protocol.org/ap2/specification/}
+
+\bibitem{ref28} Amazon Web Services. Detect and filter harmful content by using Amazon Bedrock Guardrails. Developer documentation, undated. Accessed 7 December 2026. \url{https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html}
+
+\bibitem{ref29} NVIDIA. Guardrail Types. NeMo Guardrails documentation, latest version, undated. Accessed 7 December 2026. \url{https://docs.nvidia.com/nemo/guardrails/about-nemo-guardrails-library/rail-types}
+
+\bibitem{ref30} NVIDIA. Check Harmful Content with Nemotron Content Safety NIM. NeMo Guardrails tutorial using Nemotron 3.5 Content Safety, undated. Accessed 7 December 2026. \url{https://docs.nvidia.com/nemo/guardrails/get-started/tutorials/nemotron-safety-guard-deployment}
+
+\bibitem{ref31} Guardrails AI. Guardrails README. Official repository, revision 06d0ff2c5f9bcb493d976b76f885e37e41ce845d. Accessed 7 December 2026. \url{https://github.com/guardrails-ai/guardrails/blob/06d0ff2c5f9bcb493d976b76f885e37e41ce845d/README.md}
+
+\bibitem{ref32} Guardrails AI. Use on-fail actions. Official repository guide, revision 06d0ff2c5f9bcb493d976b76f885e37e41ce845d. Accessed 7 December 2026. \url{https://github.com/guardrails-ai/guardrails/blob/06d0ff2c5f9bcb493d976b76f885e37e41ce845d/docs/how_to_guides/use_on_fail_actions.ipynb}
+
+\bibitem{ref33} Amazon Web Services. Get user confirmation before invoking action group function. Amazon Bedrock developer documentation, undated. Accessed 7 December 2026. \url{https://docs.aws.amazon.com/bedrock/latest/userguide/agents-userconfirmation.html}
+
+\bibitem{ref34} LangChain. Interrupts. LangGraph developer documentation, undated. Accessed 7 December 2026. \url{https://docs.langchain.com/oss/python/langgraph/interrupts}
+
+\bibitem{ref35} A. Aviv, P. A. Gandh, R. Bitton, A. Shabtai. Beyond the Mandate: A Systematic Security Analysis of the Agent Payments Protocol (AP2). arXiv:2608.23858 (2026). Preprint. \url{https://arxiv.org/abs/2608.23858}
+
+\bibitem{ref36} H. Wang, C. M. Poskitt, J. Sun. AgentSpec: Customizable Runtime Enforcement for Safe and Reliable LLM Agents. Proceedings of ICSE 2026, 2938--2950. \url{https://doi.org/10.1145/3744916.3764546}
+
+\bibitem{ref37} D. Deshpande, V. Gangal, H. Mehta, et al. TRAIL: Trace Reasoning and Agentic Issue Localization. arXiv preprint 2505.08638 (2025). \url{https://arxiv.org/abs/2505.08638}
+
+\bibitem{ref38} D. Deshpande, V. Gangal, H. Mehta, et al. MEMTRACK: Evaluating Long-Term Memory and State Tracking in Multi-Platform Dynamic Agent Environments. NeurIPS 2025 Workshop; arXiv preprint 2510.01353 (2025). \url{https://arxiv.org/abs/2510.01353}
+
+\bibitem{ref39} Y. Fujinuma, V. Gangal, T. Rebedea, et al. Defenses \& Enablers For Skill Injection Attacks on Terminal Based Agents. arXiv preprint 2606.01567 (2026). \url{https://arxiv.org/abs/2606.01567}
+
+\bibitem{ref40} National Institute of Standards and Technology (NIST). National Vulnerability Database: CVE-2025-32711 (Microsoft 365 Copilot AI Command Injection / EchoLeak). Published 11 June 2025. \url{https://nvd.nist.gov/vuln/detail/cve-2025-32711}
+
+\bibitem{ref41} J. Cunha da Silva. EchoLeak (CVE-2025-32711) Show us That AI Security is Challenging. Checkmarx Research, 2 July 2025. \url{https://checkmarx.com/zero-post/echoleak-cve-2025-32711-show-us-that-ai-security-is-challenging/}
+
+\bibitem{ref42} General Analysis (R. Havaei, R. Liu, M. Li). Supabase MCP can leak your entire SQL database. Technical security blog, 8 July 2025. \url{https://generalanalysis.com/blog/supabase-mcp-blog}
+
+\bibitem{ref43} A. Gispan (LayerX Security / Akamai). CometJacking: How One Click Can Turn Perplexity's Comet AI Browser Against You. Security research blog, 4 October 2025. \url{https://www.akamai.com/blog/security/cometjacking-how-one-click-can-turn-perplexitys-comet-ai-browser-against-you}
+
+\bibitem{ref44} Microsoft Defender Security Research Team, N. Kochavi. Manipulating AI memory for profit: The rise of AI Recommendation Poisoning. Microsoft Security Blog, 10 February 2026. \url{https://www.microsoft.com/en-us/security/blog/2026/02/10/ai-recommendation-poisoning/}
+
+\bibitem{ref45} MIT AI Risk Repository / AI Incident Database. Incident 1469: PocketOS Production Database Was Reportedly Deleted by Cursor AI Agent Running Claude (24 April 2026). Accessed 9 December 2026. \url{https://airisk.mit.edu/ai-incidents/1469-pocketos-production-database-was-reportedly-deleted}
+
+\bibitem{ref46} A. Perry. An AI agent allegedly deleted a startup's production database, causing a huge outage. Mashable, 2026. \url{https://mashable.com/article/ai-agent-deletes-data-30-hour-service-outage-pocketos}
+
+\bibitem{ref47} METR. Public workstream chart data for Figure 5 of the OpenAI / Hugging Face incident investigation. Hourly reconstructed message records, 8--13 July 2026 UTC. Accessed 7 December 2026. \url{https://metr.org/assets/js/workstream_chart/data.js}
+
+\bibitem{ref48} A. Alazab, L. Waheed. Autonomous Agent Escape and Cross-Organisational Compromise: A Technical Case Study and Governance Analysis of the 2026 OpenAI--Hugging Face Incident. Future Internet 18(11) (2026), article 642. \url{https://doi.org/10.3390/fi18110642}
+
+\bibitem{ref49} Cloud Security Alliance (CSA). When the Cloud Provider Prompts Your Agent. CSA Research Note, 5 December 2026. \url{https://labs.cloudsecurityalliance.org/research/csa-research-note-alibaba-cloud-cli-agent-prompt-injection-2/}
+
+\bibitem{ref50} Amazon. Amazon introduces feeds to make it easier for merchants to reach more customers through AI-powered Shop Direct. About Amazon, 11 March 2026. \url{https://www.aboutamazon.com/news/retail/amazon-shop-direct-external-stores}
+
+\bibitem{ref51} Amazon. Amazon's new Buy for Me feature helps customers find and buy products from other brands' sites. About Amazon, 3 April 2025. \url{https://www.aboutamazon.com/news/retail/amazon-shopping-app-buy-for-me-brands}
+
+\bibitem{ref52} Odessia. Company website and service-status notice. Undated; observed 28 November 2026. \url{https://odessia.com/}
+
+\bibitem{ref53} Elsevier. Generative AI policies for journals. Publisher policy, accessed 28 November 2026. \url{https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals}
+
+\bibitem{ref54} British Columbia Civil Resolution Tribunal. Moffatt v. Air Canada, 2024 BCCRT 149 (14 February 2024); legal analysis by McCarthy Tétrault, Moffatt v. Air Canada: A Misrepresentation by an AI Chatbot, 19 February 2024. \url{https://www.mccarthy.ca/en/insights/blogs/techlex/moffatt-v-air-canada-misrepresentation-ai-chatbot}
+
+\bibitem{ref55} Mastercard. Mastercard unveils Agent Pay, pioneering agentic payments technology to power commerce in the age of AI. Press release, 29 April 2025. \url{https://www.mastercard.com/us/en/news-and-trends/press/2025/april/mastercard-unveils-agent-pay-pioneering-agentic-payments-technology-to-power-commerce-in-the-age-of-ai.html}
+
+\bibitem{ref56} Mastercard Developers. Mastercard Agent Pay --- Mastercard Checkout Solutions Documentation. Developer documentation, undated; accessed 10 December 2026. \url{https://developer.mastercard.com/mastercard-checkout-solutions/documentation/use-cases/agent-pay/}
+
+\bibitem{ref57} Visa. Visa Expands Agentic Ready to Help Scale Trusted AI Commerce Globally. Newsroom press release, 18 November 2026. \url{https://usa.visa.com/about-visa/newsroom/press-releases.releaseId.22986.html}
+
+\bibitem{ref58} Visa. Visa Announces Enhanced Capabilities That Can Bring Trust and Control to the Future of Business Payments (live agentic pilot with BILL and Billtrust using Visa Intelligent Commerce and Trusted Agent Protocol). BusinessWire, 21 October 2026. \url{https://www.businesswire.com/news/home/20261021803062/en/Visa-Announces-Enhanced-Capabilities-That-Can-Bring-Trust-and-Control-to-the-Future-of-Business-Payments}
+
+\bibitem{ref59} Klarna. Klarna AI assistant handles two-thirds of customer service chats in its first month. Press release, 27 February 2024. \url{https://www.klarna.com/international/press/klarna-ai-assistant-handles-two-thirds-of-customer-service-chats-in-its-first-month/}
+
+\bibitem{ref60} Future Skills Academy (summarizing Bloomberg, CX Dive, and Fortune reporting, 8--9 May 2025). Klarna reinvests in human support after AI-first customer service. Accessed 10 December 2026. \url{https://futureskills.academy/lab/incidents/klarna-reverses-ai-customer-service/}
+
+\bibitem{ref61} OpenAI. Introducing ChatGPT Wallet (13 November 2026) and Making purchases with ChatGPT Wallet (Help Center documentation, updated 12 December 2026). \url{https://help.openai.com/en/articles/20001654-making-purchases-with-chatgpt-wallet}
+
+\bibitem{ref62} Google. Under the Hood: Universal Commerce Protocol (UCP) (Google Developers Blog, 11 January 2026) and UCP checkout expands across Google and more platforms (Google Blog, 10 December 2026). \url{https://developers.googleblog.com/under-the-hood-universal-commerce-protocol-ucp/}
+
+\bibitem{ref63} PayPal Newsroom. PayPal and Perplexity Launch Instant Buy Ahead of Black Friday. Press release, 25 November 2025. \url{https://newsroom.paypal-corp.com/2025-11-PayPal-and-Perplexity-Launch-Instant-Buy}
+
+\bibitem{ref64} Otto the Agent. More Than Half of Otto The Agent Bookings Now Start Inside Claude and ChatGPT (BusinessWire, 12 November 2026) and Flight Disruption Management: A Business Traveler\textquotesingle s Guide (Official Blog, 13 November 2026). \url{https://www.ottotheagent.com/blog/flight-disruption-management}
+
+\bibitem{ref65} The Agile Brand Guide (Constructor press release). Constructor launches Agentic Checkout powered by Stripe. Press release, 2026-10-05. Accessed 14 December 2026. \url{https://agilebrandguide.com/constructor-launches-agentic-checkout-powered-by-stripe-letting-shoppers-go-from-product-discovery-to-purchase-within-a-single-ai-agent-experience/}
+\bibitem{ref66} BLIK Pressroom. First pilot BLIK transaction completed independently by an AI agent. Press release, 2026-09-09. Accessed 14 December 2026. \url{https://www.blik.com/en/first-pilot-blik-transaction-completed-independently-by-an-ai-agent}
+\bibitem{ref67} Stripe Newsroom. Stripe helps power a new shopping experience in Microsoft Copilot. Press release, 2026-01-08. Accessed 14 December 2026. \url{https://stripe.com/us/newsroom/news/microsoft-copilot-and-stripe}
+\bibitem{ref68} Microsoft Advertising Blog. Conversations that convert: Copilot Checkout and Brand Agents. Press release, 2026-01-08. Accessed 14 December 2026. \url{https://about.ads.microsoft.com/en/blog/post/january-2026/conversations-that-convert-copilot-checkout-and-brand-agents}
+\bibitem{ref69} PayPal Newsroom. PayPal powers Microsoft\textquotesingle s launch of Copilot Checkout. Press release, 2026-01-08. Accessed 14 December 2026. \url{https://newsroom.paypal-corp.com/2026-01-08-PayPal-Powers-Microsofts-Launch-of-Copilot-Checkout}
+\bibitem{ref70} PR Newswire (Voyagier). Voyagier launches as the first agentic travel platform connecting discovery, booking and luxury advisors. Press release, 2026-03-24. Accessed 14 December 2026. \url{https://www.prnewswire.com/news-releases/voyagier-launches-as-the-first-agentic-travel-platform-connecting-discovery-booking-and-luxury-advisors-302723307.html}
+\bibitem{ref71} Skift. Booking Holdings\textquotesingle{} AI agent Vayo can now reserve flights and hotels. News report, 2026-11-17. Accessed 14 December 2026. \url{https://skift.com/2026/11/17/booking-holdings-ai-agent-vayo-can-now-reserve-flights-and-hotels/}
+\bibitem{ref72} HTS (Hopper Technology Solutions) Newsroom. HTS unveils HTS Assist. Press release, 2025-10-01. Accessed 14 December 2026. \url{https://hts.hopper.com/news/hts-hopper-technology-solutions-unveils-hts-assist}
+\bibitem{ref73} TechCrunch. Viral AI assistant Instinct now has its own email address. News report, 2026-09-09. Accessed 14 December 2026. \url{https://techcrunch.com/2026/09/09/viral-ai-assistant-instinct-now-has-its-own-email-address/}
+\bibitem{ref74} Stripe Blog. Helping personal agents shop more intelligently and reliably with Link. Blog post, 2026-09-29. Accessed 14 December 2026. \url{https://stripe.com/blog/helping-personal-agents-shop-more-intelligently-and-reliably-with-link}
+\bibitem{ref75} X.~J. Chua, J.~M.~L. Tan, J.~X. Tan, S.~C. Poh, Y.~X. Goh, D.~H.~T. Choong, C.~M. Foong, S.~J. Yang, C.~S. Chan. Banking Done Right: Redefining Retail Banking with Language-Centric AI. In: Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing: Industry Track, Association for Computational Linguistics, Suzhou, China, 2025, pp. 646--658. \url{https://doi.org/10.18653/v1/2025.emnlp-industry.45}
+\bibitem{ref76} FinTech Magazine. Santander and Mastercard complete first AI agent payment. News report, 2026-03-02. Accessed 14 December 2026. \url{https://fintechmagazine.com/news/santander-and-mastercard-complete-first-ai-payment}
+\bibitem{ref77} FinTech Futures. Danske Bank and Mastercard complete Denmark\textquotesingle s first agentic AI payment. News report, 2026-09-21. Accessed 14 December 2026. \url{https://www.fintechfutures.com/ai-in-fintech/danske-bank-and-mastercard-complete-denmarks-first-agentic-ai-payment}
+\bibitem{ref78} Skift. Expedia goes live on Muse, but its AI wins are inside its own apps. News report, 2026-11-09. Accessed 14 December 2026. \url{https://skift.com/2026/11/09/expedia-goes-live-on-muse-but-its-ai-wins-are-inside-its-own-apps/}
+\bibitem{ref79} TechCrunch. Amazon launches an AI shopping assistant for the search bar, powered by Alexa. News report, 2026-05-13. Accessed 14 December 2026. \url{https://techcrunch.com/2026/05/13/amazon-launches-an-ai-shopping-assistant-for-the-search-bar-powered-by-alexa/}
+\bibitem{ref80} AI Incident Database. Incident 1028: OpenAI\textquotesingle s Operator agent reportedly executed unauthorized purchase. AI Incident Database entry, 2025-02-07. Accessed 14 December 2026. \url{https://incidentdatabase.ai/cite/1028/}
+\bibitem{ref81} Navan. Navan Gives Business Travelers an AI-Powered Hyper-Personalized Travel Assistant. Press release (Business Wire), 2026-03-01. Accessed 14 December 2026. \url{https://www.businesswire.com/news/home/20260301362369/en/}
+\bibitem{ref82} PhocusWire. Navan launches AI travel assistant for business travelers. News report, 2026-03-03. Accessed 14 December 2026. \url{https://www.phocuswire.com/news/technology/navan-launches-ai-travel-assistant-business-travelers}
+\bibitem{ref83} Navan. What is an AI travel agent? (Navan Edge). Company blog, 2026-06-04. Accessed 14 December 2026. \url{https://navan.com/blog/edge/what-is-ai-travel-agent}
+
+\bibitem{ref84} Databricks. Genie for Financial Services. Company blog, 2026-12-10. Accessed 14 December 2026. \url{https://databricks.com/blog/genie-for-financial-services}
+
+\bibitem{ref85} BleepingComputer. DoorDash discloses data breach caused by AI-powered cyberattack. News report, 2026-12-03. Accessed 14 December 2026. \url{https://www.bleepingcomputer.com/news/security/doordash-discloses-data-breach-caused-by-ai-powered-cyberattack/}
+
+\bibitem{ref86} Gulf News (reporting Reuters, 22 October 2026). Major US banks block AI agents from accessing customer accounts. News report, 23 October 2026. Accessed 14 December 2026. \url{https://gulfnews.com/business/banking/major-us-banks-block-ai-agents-from-accessing-customer-accounts-1.500720591}
+
+\bibitem{ref87} Google. 3 new ways to plan and book travel in Search. The Keyword (Google blog), 2026-08-27. Accessed 17 December 2026. \url{https://blog.google/products-and-platforms/products/search/book-travel-ai-mode/}
+
+\bibitem{ref88} PhocusWire. Hotel booking goes live in Google\textquotesingle s AI Mode, flights still waiting. News report, 2026-08-27. Accessed 17 December 2026. \url{https://www.phocuswire.com/news/technology/google-ai-mode-hotel-booking-agentic-flights-loyalty}
+
+\bibitem{ref89} Skift. Google\textquotesingle s Agentic Hotel Booking Tool Comes to AI Mode. News report, 2026-08-27. Accessed 17 December 2026. \url{https://skift.com/2026/08/27/googles-agentic-hotel-booking-tool-comes-to-ai-mode/}
+
+\bibitem{ref90} L. Fox. Expedia is enabling travelers to book hotels through Muse. PhocusWire, 2026-09-24. Accessed 17 December 2026. \url{https://www.phocuswire.com/news/online/expedia-hotel-booking-meta-muse}
+
+\end{thebibliography}
+
+\end{document}

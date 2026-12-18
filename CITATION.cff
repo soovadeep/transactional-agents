@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this dataset or code, please cite the accompanying article."
+title: "Who Holds the Wallet? A Multivocal Review of Authorization and Recovery Disclosures in Transactional AI Agents — Replication Package"
+version: "v2.4"
+license:
+  - "MIT"
+  - "CC-BY-4.0"
+repository-code: "https://github.com/soovadeep/transactional-agents"
+date-released: "2026-12-14"
+authors:
+  - given-names: "Apurba"
+    family-names: "Bose"
+  - given-names: "Sandip"
+    family-names: "Nandi"
+  - given-names: "Aishwarya"
+    family-names: "Bose"
+  - given-names: "Soovadeep"
+    family-names: "Bakshi"
+type: dataset
+keywords:
+  - transactional AI agents
+  - agentic AI
+  - safety
+  - security
+  - multivocal literature review

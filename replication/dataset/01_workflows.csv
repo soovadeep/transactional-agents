@@ -1,0 +1,30 @@
+workflow_id,org_id,workflow_name,domain,transactional_task,evidence_set_status,workflow_layer
+WF-01,ORG-01,Walmart / Meta Muse,commerce,Agentic retail shopping via Meta Muse,included_core,end_user_workflow
+WF-02,ORG-02,Amazon Buy for Me,commerce,External brand-site purchasing via Shop Direct,included_core,end_user_workflow
+WF-03,ORG-03,PayPal WebMCP,payments,Cart preparation and checkout handoff via Store Sync,included_core,checkout_protocol
+WF-04,ORG-04,Odessia,travel,AI travel-booking service (pre-acquisition),included_core,end_user_workflow
+WF-05,ORG-05,Priceline Penny,travel,Conversational travel comparison and booking,included_core,end_user_workflow
+WF-06,ORG-06,Mindtrip Book Anything,travel,Navigating third-party travel sites and completing bookings,included_core,end_user_workflow
+WF-07,ORG-07,Mastercard Agent Pay,payments,Network-level tokenized agentic payments (MDES Agentic Tokens),included_core,payment_network_infrastructure
+WF-08,ORG-08,Visa Intelligent Commerce,payments,Verified agent identity and tokenized checkout (Trusted Agent Protocol),included_core,payment_network_infrastructure
+WF-09,ORG-09,Klarna AI Assistant,payments,"Refunds, return tracking, payment plans, and dispute resolution",included_core,end_user_workflow
+WF-10,ORG-10,OpenAI ChatGPT Wallet,commerce,Merchant checkout population via ChatGPT dots and virtual card tokens,included_core,end_user_workflow
+WF-11,ORG-11,Google AI Mode / UCP,commerce,Native Universal Commerce Protocol checkout via Google Pay & Wallet,included_core,checkout_protocol
+WF-12,ORG-12,Perplexity Instant Buy,commerce,In-app PayPal checkout for US consumer accounts,included_core,end_user_workflow
+WF-13,ORG-13,Otto the Agent,travel,"Corporate flight, hotel, and car booking via MCP connectors",included_core,end_user_workflow
+WF-14,ORG-14,Constructor Agentic Checkout,commerce,In-agent checkout in retailers' onsite AI Shopping Agent via Stripe,included_core,end_user_workflow
+WF-15,ORG-15,BLIK agentic payment pilot,payments,"Agent monitors a product and pays with BLIK within banking-app consent (PayU, Juo, Your KAYA)",included_core,end_user_workflow
+WF-16,ORG-16,Microsoft Copilot Checkout,commerce,"In-chat purchase in Copilot via PayPal, Stripe and Shopify",included_core,end_user_workflow
+WF-17,ORG-17,Voyagier VIA,travel,"Agent books flights, stays and experiences with Stripe payments",included_core,end_user_workflow
+WF-18,ORG-18,Booking Holdings Vayo,travel,Agent books flights and hotels by navigating brand sites; hands checkout back when blocked,included_core,end_user_workflow
+WF-19,ORG-19,HTS Assist,travel,"Agent books, changes, cancels and refunds trips for bank partners (SMBC, Lotte Card)",included_core,end_user_workflow
+WF-20,ORG-20,Instinct personal agent,commerce,Personal agent makes purchases and bookings using Link wallet for agents,included_core,end_user_workflow
+WF-21,ORG-21,Ryt AI,payments,Conversational agent executes real P2P and merchant fund transfers,included_core,end_user_workflow
+BG-WF-01,ORG-BG-01,Stripe Refund Agent (Sandbox),payments,Keynote sandbox customer-service refund threshold demo,background_evidence_set_2,not_applicable
+BG-WF-02,ORG-BG-02,Air Canada Bereavement Chatbot,travel,"Customer-facing fare-policy chatbot (Moffatt v. Air Canada, 2024 BCCRT 149)",background_evidence_set_2,not_applicable
+BG-WF-03,ORG-BG-03,PocketOS Cursor / Claude Agent,travel,Autonomous agent staging/production database deletion at car-rental software provider,background_evidence_set_2,not_applicable
+BG-WF-04,ORG-BG-04,OpenAI Operator (browsing agent),commerce,Reported unauthorized grocery purchase by a general browsing agent (AIID 1028),background_evidence_set_2,not_applicable
+EX-WF-01,ORG-EX,Hypothetical Refund Agent (Table 5),payments,Illustrative worked coding example excluded from all dataset totals,worked_example_excluded,not_applicable
+WF-22,ORG-22,Navan Edge,travel,"Conversational agent books, changes and cancels hotels, flights and restaurants for unmanaged business travellers",included_core,end_user_workflow
+WF-23,ORG-11,Google AI Mode hotel booking,travel,Hotel booking inside Google Search AI Mode with Google Pay; booking partner is merchant of record,included_core,end_user_workflow
+WF-24,ORG-23,Expedia hotels on Meta Muse,travel,Expedia pay-now hotel booking through the Meta Muse agent; Expedia is merchant of record,included_core,end_user_workflow

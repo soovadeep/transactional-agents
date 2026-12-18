@@ -1,0 +1,40 @@
+%% Figure 2: analytical mapping RQ1-RQ4 (hand-drawn TikZ).
+\begin{tikzpicture}[
+  font=\footnotesize, >=Stealth,
+  every node/.append style={execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  cell/.style={draw=navy, line width=0.5pt, rounded corners=2pt, align=center,
+               text width=48mm, minimum height=16mm, inner sep=3pt},
+  risk/.style={cell, fill=exfill}, ctrl/.style={cell, fill=phasefill!45}, resp/.style={cell, fill=incfill},
+  badge/.style={fill=navy, text=white, font=\scriptsize\sffamily\bfseries, rounded corners=1.5pt,
+                inner sep=1.4pt, minimum width=6.5mm, minimum height=3.6mm},
+  head/.style={fill=navy, text=white, font=\footnotesize\bfseries, align=center, text width=48mm,
+               inner sep=3pt, rounded corners=1.5pt},
+  sub/.style={font=\scriptsize\itshape, text=navy},
+  arr/.style={->, draw=navy, line width=0.7pt},
+]
+\def\xa{2.7} \def\xb{8.6} \def\xc{14.5}
+\node[head] (h1) at (\xa,0) {RQ1: Failure or attack};
+\node[head] (h2) at (\xb,0) {RQ2: Control question};
+\node[head] (h3) at (\xc,0) {RQ3: Response};
+\foreach \r/\y/\a/\b/\c in {
+  1/-1.55/{Altered invoice or webpage\\\textit{(indirect injection, tampering)}}/{Can untrusted text alter the amount, recipient or itinerary?}/{Block or contain the action; check affected transactions.},
+  2/-3.65/{Action exceeds granted permission\\\textit{(misuse, scope violation)}}/{Do identity, tool and spending checks restrict the action?}/{Stop actions and revoke access; review disputed transactions.},
+  3/-5.75/{Timeout, duplicate action\\or partial booking\\\textit{(operational failure)}}/{Are status, duplicate and consistency checks enforced?}/{Reconcile records; seek an authorized correction or refund.}}
+{
+  \node[risk] (a\r) at (\xa,\y) {\a};
+  \node[ctrl] (b\r) at (\xb,\y) {\b};
+  \node[resp] (c\r) at (\xc,\y) {\c};
+  \draw[arr] (a\r) -- (b\r); \draw[arr] (b\r) -- (c\r);
+}
+%% control-group badges sit on top of each box, right-aligned
+\foreach \n/\list in {b1/{C2,C1}, b2/{C4,C3,C2}, b3/{C5,C2}, c1/{C5}, c2/{C5,C4}, c3/{C5,C4}}
+  \foreach \t [count=\k] in \list
+    \node[badge, anchor=south east] at ([xshift={-1.5mm-(\k-1)*7.5mm}, yshift=-0.2mm]\n.north east) {\t};
+%% RQ4 bar
+\node[draw=navy, line width=0.5pt, rounded corners=2pt, fill=boxfill, anchor=north, text width=164mm,
+      align=left, inner sep=5pt] (ev) at (\xb,-7.2) {%
+  \tikz[baseline=(q.base)]\node[badge, minimum width=9mm](q){RQ4}; \ \textbf{Evidence and outcome verification (cross-cutting)}\\[4pt]
+  Record the outcome (resolved, partly resolved, unresolved, unknown) and verify it against independent
+  payment, merchant or booking records.};
+\foreach \x in {\xa,\xb,\xc} \draw[arr, dashed] (\x,-6.6) -- (\x,-7.15);
+\end{tikzpicture}

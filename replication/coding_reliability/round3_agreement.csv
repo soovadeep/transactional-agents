@@ -1,0 +1,7 @@
+assessment_id,workflow_id,heatmap_dimension,coder_01_apurba,coder_02_soovadeep,ai_check
+A-127,WF-22,C1_Input_Output_Guardrails,NR,NR,NR
+A-128,WF-22,C2_Proposed_Action,NR,NR,NR
+A-129,WF-22,C3_Access_Tokens,NR,NR,NR
+A-130,WF-22,C4_Human_Decisions,P,P,P
+A-131,WF-22,C5_Containment_Recovery,P,P,P
+A-132,WF-22,G9_Eval_Safety_Evidence,NR,NR,NR

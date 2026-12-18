@@ -1,0 +1,35 @@
+observation_id,workflow_id,version_label,operating_status,deployment_date,observation_date,is_selected_obs
+OBS-01,WF-01,Launch,production,2026-11-24,2026-12-06,True
+OBS-02,WF-02,Shop Direct / Buy for Me,production,2025-04-03,2026-12-06,True
+OBS-03,WF-03,WebMCP / Store Sync,pilot,2026-09-16,2026-12-06,True
+OBS-04,WF-04,Post-acquisition closure,discontinued,2026-11-10,2026-11-28,True
+OBS-05,WF-05,Fully Agentic Penny,production,2026-06-03,2026-12-06,True
+OBS-06,WF-06,Book Anything,production,unknown,2026-12-06,True
+OBS-07,WF-07,Agent Pay / MDES,production,2025-04-29,2026-12-10,True
+OBS-08,WF-08,Agentic Ready / TAP Pilot,pilot,2026-10-21,2026-12-10,True
+OBS-09A,WF-09,Initial AI Assistant Launch,production,2024-02-27,2026-12-10,False
+OBS-09B,WF-09,Hybrid Human-Escalation Rebalancing,production,2025-05-08,2026-12-10,True
+OBS-10A,WF-10,In-Chat Instant Checkout (Prior),discontinued,2025-09-29,2026-12-10,False
+OBS-10B,WF-10,ChatGPT Wallet ('dots'),production,2026-11-13,2026-12-12,True
+OBS-11,WF-11,UCP Checkout (AI Mode / Search),pilot,2026-01-11,2026-12-10,True
+OBS-12,WF-12,Instant Buy via PayPal,production,2025-11-25,2026-12-10,True
+OBS-13,WF-13,Otto MCP & Disruption Rebooking,production,2026-11-12,2026-12-10,True
+OBS-14,WF-14,Agentic Checkout launch,production,2026-10-05,2026-12-14,True
+OBS-15,WF-15,First pilot transaction,pilot,2026-09-09,2026-12-14,True
+OBS-16,WF-16,US roll-out on Copilot.com,production,2026-01-08,2026-12-14,True
+OBS-17,WF-17,Platform launch,production,2026-03-24,2026-12-14,True
+OBS-18,WF-18,Booking features (private beta),pilot,2026-11-17,2026-12-14,True
+OBS-19,WF-19,HTS Assist launch,production,2025-10-01,2026-12-14,True
+OBS-20,WF-20,Invite-only beta with Link,pilot,2026-08,2026-12-14,True
+OBS-21,WF-21,Production (Malaysia),production,2025-08,2026-12-14,True
+OBS-07B,WF-07,Santander controlled live pilot,pilot,2026-03-02,2026-12-14,False
+OBS-07C,WF-07,Danske Bank / Priceless pilot,pilot,2026-09-21,2026-12-14,False
+OBS-02B,WF-02,Alexa for Shopping,production,2026-05-13,2026-12-14,False
+BG-OBS-04,BG-WF-04,Unauthorized purchase report,discontinued,2025-02-07,2026-12-14,True
+BG-OBS-01,BG-WF-01,Sessions 2026 Keynote,sandbox,2026-05-01,2026-12-06,True
+BG-OBS-02,BG-WF-02,2024 BCCRT 149 Ruling,production,2024-02-14,2026-12-10,True
+BG-OBS-03,BG-WF-03,April 2026 Outage,production,2026-04-24,2026-12-09,True
+EX-OBS-01,EX-WF-01,Hypothetical,hypothetical,NA,NA,False
+OBS-22,WF-22,"Navan Edge (iOS/web; hotels, flights, restaurants)",production,2026-03-02,2026-12-14,True
+OBS-23,WF-23,US launch in AI Mode,production,2026-08-27,2026-12-17,True
+OBS-24,WF-24,US launch on Muse,production,2026-11-09,2026-12-14,True

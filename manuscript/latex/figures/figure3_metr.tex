@@ -1,0 +1,26 @@
+%% Figure 3: METR case data replotted (hand-drawn TikZ; values from METR Figure 5 public data, authors' aggregation).
+\definecolor{fgOrange}{HTML}{C96F2E}
+\begin{tikzpicture}[font=\footnotesize]
+%% ---------- A. daily activity (y: 60k = 4.2 cm; x: 1.2 cm per day)
+\def\ys{0.07} % cm per 1k records
+\node[anchor=west, font=\footnotesize\bfseries, text=navy] at (-1.0,4.75) {A. Records per day (UTC)};
+\foreach \v in {0,20,40,60} {\draw[navy!15] (0,\v*\ys) -- (6.2,\v*\ys); \node[left, font=\scriptsize, text=navy!70] at (0,\v*\ys) {\ifnum\v=0 0\else\v k\fi};}
+\draw[navy, line width=0.6pt] (0,0) -- (6.2,0);
+\foreach \d [count=\i from 0] in {8,9,10,11,12,13} \node[below, font=\scriptsize] at (\i*1.2+0.1,0) {\d~Jul};
+\draw[navy, line width=1.2pt, line join=round] (0.1,0.060*\ys) -- (1.3,19.318*\ys) -- (2.5,18.098*\ys) -- (3.7,52.619*\ys) -- (4.9,15.033*\ys) -- (6.1,6.934*\ys);
+\foreach \x/\v/\t/\p in {0.1/0.060/60/above, 1.3/19.318/{19,318}/above, 2.5/18.098/{18,098}/below, 3.7/52.619/{52,619}/above, 4.9/15.033/{15,033}/above, 6.1/6.934/{6,934}/above}
+  {\fill[navy] (\x,\v*\ys) circle (1.6pt); \node[\p, font=\scriptsize\bfseries, text=navy] at (\x,\v*\ys) {\t};}
+%% ---------- B. workstreams (x: 35k = 4.2 cm)
+\begin{scope}[xshift=11.2cm]
+\def\xs{0.12} % cm per 1k records
+\node[anchor=west, font=\footnotesize\bfseries, text=navy] at (-4.0,4.75) {B. Records by workstream ($n=112{,}062$)};
+\foreach \v in {0,10,20,30} {\draw[navy!15] (\v*\xs,0) -- (\v*\xs,4.3); \node[below, font=\scriptsize, text=navy!70] at (\v*\xs,0) {\ifnum\v=0 0\else\v k\fi};}
+\draw[navy, line width=0.6pt] (0,0) -- (0,4.3);
+\foreach \lab/\v/\t/\c [count=\i] in {Replace target/32.012/{32,012 (28.6\%)}/navy, Intended solution/23.905/{23,905 (21.3\%)}/navy,
+    Manipulate scorers and logs/20.156/{20,156 (18.0\%)}/navy, Cross-cutting/18.979/{18,979 (16.9\%)}/navy, Hacking Hugging Face/17.010/{17,010 (15.2\%)}/fgOrange}
+  {\pgfmathsetmacro{\y}{4.3-\i*0.8+0.05}
+   \fill[\c] (0,\y-0.25) rectangle (\v*\xs,\y+0.25);
+   \node[left, font=\footnotesize] at (-0.1,\y) {\lab};
+   \node[right, font=\scriptsize] at (\v*\xs,\y) {\t};}
+\end{scope}
+\end{tikzpicture}

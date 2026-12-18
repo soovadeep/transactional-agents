@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.DS_Store
+~$*
+manuscript/latex/*.aux
+manuscript/latex/*.log
+manuscript/latex/*.out
+manuscript/latex/*.fls
+manuscript/latex/*.fdb_latexmk
+manuscript/latex/*.synctex.gz
+manuscript/latex/main.pdf
+manuscript/latex/supplementary.pdf
+manuscript/latex/*.spl
+manuscript/latex/diff_*

@@ -1,0 +1,7 @@
+track,database,query_ref,date_filter,run_date,run_by,records_retrieved,notes
+scholarly,arXiv,supplement/02 sec. 3 arXiv string,submittedDate 2022-01-01 to 2026-12-10; cats cs.SE cs.CR cs.AI cs.HC,2026-12-13,Claude (arXiv API),191,Re-run; categories applied as OR filter
+scholarly,IEEE Xplore,supplement/02 sec. 3 IEEE string,Year 2022-2026,2026-12-13,Claude (web UI),49,Re-run; All Metadata
+scholarly,ACM Digital Library,supplement/02 sec. 3 ACM string,Jan 2022 - Dec 2026,2026-12-13,Claude (web UI),2,Re-run restricted to Abstract field (an AllField/full-text run returned 1139); ACM Full-Text Collection only
+scholarly,Scopus,supplement/02 sec. 3 Scopus string,PUBYEAR 2022-2026,2026-12-13,Claude (web UI; institutional access),174,Re-run; TITLE-ABS-KEY as in protocol
+scholarly,Web of Science,supplement/02 sec. 3 WoS string,PY 2022-2026,2026-12-13,Claude (web UI),59,Re-run; Core Collection TS= as in protocol; UI showed 50 per sort order so titles collected from relevance + date sorts
+grey,Google web search,6 fixed queries G1-G6 (see grey_screening_rerun.csv),none at search time; window applied at screening,2026-12-13,"Claude (web UI, hl=en gl=us pws=0)",277,"First 5 result pages per query (42-49 results each). Browser was signed in to Google, so some personalisation cannot be ruled out. Bing was tried first and discarded because it ignored Boolean operators."
